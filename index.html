@@ -624,6 +624,28 @@
     transition: all 0.25s;
   }
   .year-chip:hover { border-color: var(--forest); color: var(--forest); }
+  .cloud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 253, 250, 0.85);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--forest);
+    cursor: pointer;
+    border-radius: 1px;
+    transition: all 0.25s;
+    white-space: nowrap;
+  }
+  .cloud-chip:hover { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+  .cloud-chip.synced { border-color: rgba(26,58,44,0.32); background: var(--sage-wash); color: var(--forest); }
+  .cloud-chip.syncing { border-color: var(--gold); color: #8A6A38; background: #FAF3E6; }
+  .cloud-chip.offline { border-color: var(--rose); color: var(--plum); background: var(--rose-wash); }
+  .cloud-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  @media (max-width: 640px) { .cloud-chip-label { display: none; } .cloud-chip { padding: 6px 9px; } }
 
   .year-menu {
     position: absolute;
@@ -1546,6 +1568,10 @@
       </nav>
 
       <div class="header-actions">
+        <button id="cloud-chip" class="cloud-chip" onclick="openCloudModal()" title="Cloud Sync &amp; Account">
+          <span class="cloud-dot"></span>
+          <span class="cloud-chip-label" id="cloud-chip-label">Cloud Sign In</span>
+        </button>
         <div style="position:relative;">
           <button id="year-chip" class="year-chip" onclick="toggleYearMenu(event)" title="Switch Life Chapter Year">
             <span id="active-year-label">2027</span>
@@ -1581,6 +1607,7 @@
       <button class="mobile-nav-link" data-nav="journal" onclick="navigate('journal');toggleMobileDrawer(false)">My Journal</button>
       <button class="mobile-nav-link" data-nav="progress" onclick="navigate('progress');toggleMobileDrawer(false)">Progress</button>
       <div style="margin-top:auto;padding-top:28px;">
+        <button id="mobile-cloud-btn" class="btn btn-solid btn-sm" style="width:100%;margin-bottom:10px;" onclick="toggleMobileDrawer(false);openCloudModal();">Cloud Sign In &amp; Sync</button>
         <button class="btn btn-gold btn-sm" style="width:100%;" onclick="toggleMobileDrawer(false);openSettingsModal();">Settings &amp; Backup</button>
       </div>
     </div>
@@ -1619,6 +1646,7 @@
   <!-- TOASTS -->
   <div id="toast-root" class="toast-stack"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* =====================================================================
    PART 1 — VERIFIED PHOTOGRAPHY, SVG HELPERS, UTILITIES & INDEXEDDB
@@ -1710,7 +1738,7 @@ function imgEditBtn(slotKey, label) {
 }
 function openImageSlotModal(slotKey, label) {
   const current = (state.customImages && state.customImages[slotKey]) || "";
-  const urlVal = current && !current.startsWith("media://") && !current.startsWith("data:") ? current : "";
+  const urlVal = current && !current.startsWith("media://") && !current.startsWith("sb://") && !current.startsWith("data:") ? current : "";
   openModal(`
     <div class="eyebrow eyebrow-gold">Curate Imagery</div>
     <h3 style="font-size:30px;font-style:italic;margin:8px 0 18px;">Change Photo — ${esc(label)}</h3>
@@ -1761,7 +1789,7 @@ async function saveImageSlot(e, slotKey) {
 function resetImageSlot(slotKey) {
   if (state.customImages && state.customImages[slotKey]) {
     const old = state.customImages[slotKey];
-    if (old.startsWith("media://")) DB.deleteMedia(old);
+    if (old.startsWith("media://") || old.startsWith("sb://")) DB.deleteMedia(old);
     delete state.customImages[slotKey];
     persist(); closeModal(); renderApp(); toast("Restored default photo.");
     return;
@@ -1772,7 +1800,7 @@ function resetImageSlot(slotKey) {
 function imgTag(src, alt="", cls="", extraAttr="") {
   const safeAlt = esc(alt);
   if (!src) return `<div class="img-fallback ${cls}">${safeAlt || "Curate an image"}</div>`;
-  const isMedia = src.startsWith("media://");
+  const isMedia = src.startsWith("media://") || src.startsWith("sb://");
   const initialSrc = isMedia ? (mediaCache.get(src) || "") : esc(src);
   const dataMedia = isMedia ? `data-media="${esc(src)}"` : "";
   return `<img src="${initialSrc}" ${dataMedia} alt="${safeAlt}" class="${cls}" loading="lazy" ${extraAttr} onerror="this.onerror=null;const p=this.parentElement;if(p){const d=document.createElement('div');d.className='img-fallback';d.textContent=this.alt||'Editorial Frame';this.replaceWith(d);}" />`;
@@ -1887,8 +1915,7 @@ const DB = {
     try { localStorage.setItem(this.stateKey, JSON.stringify(obj)); } catch {}
   },
 
-  async saveMedia(dataUrl) {
-    const key = "media://" + uid("img");
+  async cacheLocalMedia(key, dataUrl) {
     mediaCache.set(key, dataUrl);
     if (this.instance) {
       try {
@@ -1898,14 +1925,31 @@ const DB = {
           tx.oncomplete = () => res();
           tx.onerror = () => rej(tx.error);
         });
-        return key;
       } catch {}
     }
-    return dataUrl; // fallback inline if IDB unavailable
+  },
+
+  async saveMedia(dataUrl) {
+    // Upload directly to private Supabase Storage when signed in
+    if (Cloud.user && Cloud.client) {
+      try {
+        const cloudKey = await Cloud.uploadMediaDataUrl(dataUrl);
+        if (cloudKey) {
+          await this.cacheLocalMedia(cloudKey, dataUrl);
+          return cloudKey;
+        }
+      } catch (err) {
+        console.warn("Cloud photo upload failed, saved locally:", err);
+        toast("Photo saved locally (cloud upload will retry on sync).");
+      }
+    }
+    const key = "media://" + uid("img");
+    await this.cacheLocalMedia(key, dataUrl);
+    return this.instance ? key : dataUrl;
   },
 
   async getMedia(key) {
-    if (!key || !key.startsWith("media://")) return key;
+    if (!key || (!key.startsWith("media://") && !key.startsWith("sb://"))) return key;
     if (mediaCache.has(key)) return mediaCache.get(key);
     if (this.instance) {
       try {
@@ -1918,17 +1962,24 @@ const DB = {
         if (val) { mediaCache.set(key, val); return val; }
       } catch {}
     }
+    if (key.startsWith("sb://") && Cloud.user && Cloud.client) {
+      const signed = await Cloud.getSignedMediaUrl(key);
+      if (signed) { mediaCache.set(key, signed); return signed; }
+    }
     return "";
   },
 
   async deleteMedia(key) {
-    if (!key || !key.startsWith("media://")) return;
+    if (!key || (!key.startsWith("media://") && !key.startsWith("sb://"))) return;
     mediaCache.delete(key);
     if (this.instance) {
       try {
         const tx = this.instance.transaction("media", "readwrite");
         tx.objectStore("media").delete(key);
       } catch {}
+    }
+    if (key.startsWith("sb://") && Cloud.user && Cloud.client) {
+      Cloud.deleteCloudMedia(key);
     }
   },
 
@@ -1961,6 +2012,349 @@ const DB = {
     return new Promise((res) => { tx.oncomplete = () => res(); tx.onerror = () => res(); });
   }
 };
+
+/* =====================================================================
+   PART 1B — SUPABASE PRIVATE CLOUD SYNC (AUTH + DB + PRIVATE STORAGE)
+   ===================================================================== */
+const SUPABASE_URL = "https://cludcgtstefmkqwfqdhc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bOuPwTtEJuWgS_rmWPQSrA_fo7-6P05";
+const SUPABASE_MEDIA_BUCKET = "sanctuary-media";
+
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(",");
+  const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+  const bin = atob(parts[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+const Cloud = {
+  client: null,
+  user: null,
+  status: "signed_out", // signed_out | synced | syncing | offline
+  lastSyncedAt: null,
+  saveTimer: null,
+  authTab: "signin", // signin | signup | reset
+
+  init() {
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      try {
+        this.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+      } catch (e) {
+        console.warn("Supabase client init failed:", e);
+      }
+    }
+    this.updateChip();
+  },
+
+  setStatus(st) {
+    this.status = st;
+    this.updateChip();
+  },
+
+  updateChip() {
+    const chip = document.getElementById("cloud-chip");
+    const lbl = document.getElementById("cloud-chip-label");
+    const mob = document.getElementById("mobile-cloud-btn");
+    if (!chip || !lbl) return;
+    chip.className = "cloud-chip";
+    if (!this.user) {
+      lbl.textContent = "Cloud Sign In";
+      if (mob) mob.textContent = "Cloud Sign In & Sync";
+    } else if (this.status === "syncing") {
+      chip.classList.add("syncing");
+      lbl.textContent = "Syncing…";
+      if (mob) mob.textContent = "Cloud: Syncing…";
+    } else if (this.status === "offline") {
+      chip.classList.add("offline");
+      lbl.textContent = "Offline";
+      if (mob) mob.textContent = "Cloud: Offline (Cached)";
+    } else {
+      chip.classList.add("synced");
+      lbl.textContent = "Synced";
+      if (mob) mob.textContent = "Cloud: Synced ✓";
+    }
+  },
+
+  async restoreSession() {
+    if (!this.client) return false;
+    try {
+      const { data } = await this.client.auth.getSession();
+      this.user = data && data.session ? data.session.user : null;
+      this.client.auth.onAuthStateChange((_evt, session) => {
+        this.user = session ? session.user : null;
+        this.updateChip();
+      });
+      if (this.user) {
+        await this.syncOnSignIn();
+        return true;
+      }
+    } catch (e) {
+      console.warn("Could not restore cloud session:", e);
+      if (this.user) this.setStatus("offline");
+    }
+    this.updateChip();
+    return false;
+  },
+
+  async uploadMediaDataUrl(dataUrl) {
+    if (!this.client || !this.user) return null;
+    const blob = dataUrlToBlob(dataUrl);
+    const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
+    const path = `${this.user.id}/${uid("img")}.${ext}`;
+    const { error } = await this.client.storage
+      .from(SUPABASE_MEDIA_BUCKET)
+      .upload(path, blob, { contentType: blob.type, upsert: true });
+    if (error) throw error;
+    return "sb://" + path;
+  },
+
+  async getSignedMediaUrl(sbKey) {
+    if (!this.client || !this.user) return "";
+    const path = sbKey.replace(/^sb:\/\//, "");
+    try {
+      const { data, error } = await this.client.storage
+        .from(SUPABASE_MEDIA_BUCKET)
+        .createSignedUrl(path, 3600);
+      if (error) return "";
+      return data ? data.signedUrl : "";
+    } catch { return ""; }
+  },
+
+  async deleteCloudMedia(sbKey) {
+    if (!this.client || !this.user) return;
+    const path = sbKey.replace(/^sb:\/\//, "");
+    try {
+      await this.client.storage.from(SUPABASE_MEDIA_BUCKET).remove([path]);
+    } catch {}
+  },
+
+  // Recursively migrate any local media:// images inside state JSON to private Supabase Storage
+  async migrateLocalMediaInState() {
+    if (!this.client || !this.user) return 0;
+    const keyMap = {};
+    let uploaded = 0;
+    const walk = async (val) => {
+      if (typeof val === "string" && val.startsWith("media://")) {
+        if (keyMap[val]) return keyMap[val];
+        const dataUrl = await DB.getMedia(val);
+        if (dataUrl && dataUrl.startsWith("data:")) {
+          const sbKey = await this.uploadMediaDataUrl(dataUrl);
+          if (sbKey) {
+            await DB.cacheLocalMedia(sbKey, dataUrl);
+            keyMap[val] = sbKey;
+            uploaded++;
+            return sbKey;
+          }
+        }
+        return val;
+      }
+      if (Array.isArray(val)) {
+        for (let i = 0; i < val.length; i++) val[i] = await walk(val[i]);
+        return val;
+      }
+      if (val && typeof val === "object") {
+        for (const k of Object.keys(val)) val[k] = await walk(val[k]);
+        return val;
+      }
+      return val;
+    };
+    await walk(state);
+    return uploaded;
+  },
+
+  async pull() {
+    if (!this.client || !this.user) return false;
+    this.setStatus("syncing");
+    try {
+      const { data, error } = await this.client
+        .from("sanctuary_state")
+        .select("state, updated_at")
+        .eq("user_id", this.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (data && data.state && data.state.profile) {
+        state = data.state;
+        normalizeState();
+        await DB.saveState(state);
+        this.lastSyncedAt = data.updated_at || new Date().toISOString();
+        this.setStatus("synced");
+        updateNavActive();
+        renderApp();
+        return true;
+      }
+      this.setStatus("synced");
+      return false;
+    } catch (err) {
+      console.warn("Cloud pull failed:", err);
+      this.setStatus("offline");
+      return false;
+    }
+  },
+
+  async push(migrateMedia = false) {
+    if (!this.client || !this.user) return false;
+    this.setStatus("syncing");
+    try {
+      if (migrateMedia) await this.migrateLocalMediaInState();
+      const nowIso = new Date().toISOString();
+      const { error } = await this.client
+        .from("sanctuary_state")
+        .upsert({ user_id: this.user.id, state, updated_at: nowIso }, { onConflict: "user_id" });
+      if (error) throw error;
+      await DB.saveState(state);
+      this.lastSyncedAt = nowIso;
+      this.setStatus("synced");
+      return true;
+    } catch (err) {
+      console.warn("Cloud push failed:", err);
+      this.setStatus("offline");
+      return false;
+    }
+  },
+
+  scheduleSave() {
+    if (!this.client || !this.user) return;
+    this.setStatus("syncing");
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => { this.push(false); }, 650);
+  },
+
+  async syncOnSignIn() {
+    const hadCloud = await this.pull();
+    if (!hadCloud) {
+      // Brand new account: push current sanctuary & local photos into the cloud automatically
+      await this.push(true);
+      toast("Your sanctuary is now saved to the cloud!");
+    }
+  },
+
+  async signOut() {
+    if (!this.client) return;
+    clearTimeout(this.saveTimer);
+    await this.client.auth.signOut();
+    this.user = null;
+    this.lastSyncedAt = null;
+    this.setStatus("signed_out");
+    closeModal();
+    renderApp();
+    toast("Signed out from cloud. Local copy remains safe.");
+  }
+};
+
+function openCloudModal() {
+  if (!Cloud.client) {
+    openModal(`
+      <div class="eyebrow eyebrow-rose">Cloud Sync Unavailable</div>
+      <h3 style="font-size:30px;font-style:italic;margin:8px 0 14px;">Working Offline</h3>
+      <p style="font-size:14px;color:var(--body);">Connect to the internet to sign in and sync your sanctuary across devices. All changes continue saving safely on this device.</p>
+      <div style="text-align:right;margin-top:20px;"><button class="btn btn-sm" onclick="closeModal()">Close</button></div>
+    `);
+    return;
+  }
+  if (Cloud.user) {
+    openModal(`
+      <div class="eyebrow eyebrow-forest">Private Cloud Sync Active</div>
+      <h3 style="font-size:32px;font-style:italic;margin:8px 0 12px;">Your Sanctuary Everywhere</h3>
+      <p style="font-size:14px;margin-bottom:18px;">Signed in as <strong>${esc(Cloud.user.email)}</strong></p>
+      <div class="card card-sage" style="padding:16px 20px;margin-bottom:22px;">
+        <div style="font-size:12.5px;color:var(--forest);">
+          Status: <strong>${Cloud.status === 'syncing' ? 'Syncing…' : Cloud.status === 'offline' ? 'Offline (will sync when back online)' : 'All changes synced ✓'}</strong>
+        </div>
+        ${Cloud.lastSyncedAt ? `<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Last synced: ${new Date(Cloud.lastSyncedAt).toLocaleString('en-IN')}</div>` : ''}
+        <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">Open <strong>khyatiivorra.github.io/VisionBoard</strong> on your phone and sign in with this same email &amp; password to see all your data and photos instantly.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-solid btn-sm" onclick="manualCloudPush()">Upload Local → Cloud</button>
+          <button class="btn btn-sm" onclick="manualCloudPull()">Refresh From Cloud</button>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="Cloud.signOut()">Sign Out</button>
+      </div>
+    `);
+    return;
+  }
+  const tab = Cloud.authTab || "signin";
+  openModal(`
+    <div class="eyebrow eyebrow-gold">Sync Across Laptop &amp; Phone</div>
+    <h3 style="font-size:32px;font-style:italic;margin:8px 0 10px;">Cloud Sanctuary Account</h3>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:20px;">Create your private account once, then sign in on any device to keep all entries and uploaded photos synced privately.</p>
+    <div class="tab-bar" style="justify-content:flex-start;margin-bottom:22px;">
+      <button type="button" class="tab-btn ${tab==='signin'?'active':''}" onclick="Cloud.authTab='signin';openCloudModal();">Sign In</button>
+      <button type="button" class="tab-btn ${tab==='signup'?'active':''}" onclick="Cloud.authTab='signup';openCloudModal();">Create Account</button>
+      <button type="button" class="tab-btn ${tab==='reset'?'active':''}" onclick="Cloud.authTab='reset';openCloudModal();">Reset Password</button>
+    </div>
+    <form onsubmit="handleCloudAuth(event,'${tab}')">
+      <div class="field"><label>Email Address</label><input class="input" type="email" name="email" required placeholder="you@example.com" autocomplete="email" /></div>
+      ${tab !== 'reset' ? `<div class="field"><label>Password</label><input class="input" type="password" name="password" required minlength="6" placeholder="At least 6 characters" autocomplete="${tab==='signup'?'new-password':'current-password'}" /></div>` : ''}
+      <p id="cloud-auth-msg" style="font-size:13px;min-height:18px;margin-bottom:14px;color:var(--plum);"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-sm" onclick="closeModal()">Continue Locally</button>
+        <button type="submit" id="cloud-auth-submit" class="btn btn-solid btn-sm">${tab==='signin'?'Sign In &amp; Sync':tab==='signup'?'Create Private Account':'Send Reset Link'}</button>
+      </div>
+    </form>
+  `);
+}
+
+async function handleCloudAuth(e, tab) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const email = (fd.get("email") || "").trim();
+  const password = fd.get("password") || "";
+  const msg = document.getElementById("cloud-auth-msg");
+  const btn = document.getElementById("cloud-auth-submit");
+  btn.disabled = true;
+  msg.style.color = "var(--muted)";
+  msg.textContent = "Please wait…";
+  try {
+    if (tab === "reset") {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await Cloud.client.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      msg.style.color = "var(--forest)";
+      msg.textContent = "Password reset link sent! Please check your email.";
+    } else if (tab === "signup") {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { data, error } = await Cloud.client.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+      if (error) throw error;
+      if (data && data.session && data.user) {
+        Cloud.user = data.user;
+        await Cloud.push(true);
+        closeModal();
+        toast("Private cloud account created & synced!");
+      } else {
+        msg.style.color = "var(--forest)";
+        msg.textContent = "Account created! Please click the confirmation link in your email, then come back and Sign In.";
+      }
+    } else {
+      const { data, error } = await Cloud.client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      Cloud.user = data.user;
+      await Cloud.syncOnSignIn();
+      closeModal();
+      toast("Signed in — sanctuary synced!");
+    }
+  } catch (err) {
+    msg.style.color = "#8B2F2F";
+    msg.textContent = err.message || "Could not complete request.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function manualCloudPush() {
+  const ok = await Cloud.push(true);
+  openCloudModal();
+  toast(ok ? "Uploaded all data & photos to cloud!" : "Upload failed — check connection.");
+}
+async function manualCloudPull() {
+  const ok = await Cloud.pull();
+  openCloudModal();
+  toast(ok ? "Synced latest data from cloud!" : "No newer cloud data found.");
+}
 
 /* =====================================================================
    PART 2 — REALISTIC, INSPIRING 2027 INITIAL SAMPLE DATA
@@ -2233,6 +2627,7 @@ let draggedPinId = null;
 
 function persist() {
   DB.saveState(state);
+  Cloud.scheduleSave();
 }
 
 function toast(msg) {
@@ -2408,6 +2803,14 @@ function openSettingsModal() {
   openModal(`
     <div class="eyebrow eyebrow-gold">Private Workspace</div>
     <h3 style="font-size:34px;font-style:italic;margin:8px 0 22px;">Sanctuary Settings</h3>
+
+    <div style="margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div>
+        <div class="eyebrow eyebrow-forest" style="margin-bottom:4px;">Cloud Sync &amp; Account</div>
+        <p style="font-size:13px;color:var(--muted);margin:0;">${Cloud.user ? `Synced privately as <strong>${esc(Cloud.user.email)}</strong>` : 'Sign in to sync all entries &amp; uploaded photos across laptop and phone.'}</p>
+      </div>
+      <button type="button" class="btn btn-solid btn-sm" onclick="openCloudModal()">${Cloud.user ? 'Manage Cloud' : 'Sign In / Create Account'}</button>
+    </div>
 
     <form onsubmit="saveProfileSettings(event)" style="margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border);">
       <div class="field"><label>Your Preferred Name / Greeting</label><input class="input" name="name" value="${esc(state.profile.name)}" /></div>
@@ -2845,7 +3248,7 @@ function deleteVision(id) {
   const v = state.visionItems.find(x => x.id === id);
   if (!v) return;
   confirmDialog("Remove Vision Item?", `Remove “${v.title}” from your vision board?`, "Remove", () => {
-    if (v.img && v.img.startsWith("media://")) DB.deleteMedia(v.img);
+    if (v.img && (v.img.startsWith("media://") || v.img.startsWith("sb://"))) DB.deleteMedia(v.img);
     state.visionItems = state.visionItems.filter(x => x.id !== id);
     persist();
     renderApp();
@@ -2856,7 +3259,7 @@ async function openVisionLightbox(id) {
   const v = state.visionItems.find(x => x.id === id);
   if (!v) return;
   let src = v.img;
-  if (src && src.startsWith("media://")) src = await DB.getMedia(src);
+  if (src && (src.startsWith("media://") || src.startsWith("sb://"))) src = await DB.getMedia(src);
   openLightbox(`
     ${v.type === "quote"
       ? `<div class="pin-quote-body pin-quote-${esc(v.tone||'dark')}" style="padding:60px 40px;margin-bottom:20px;border-radius:2px;"><blockquote>“${esc(v.quote)}”</blockquote></div>`
@@ -2917,7 +3320,7 @@ function openVisionModal(editId = null) {
       <div class="field"><label>Title</label><input class="input" name="title" value="${esc(v?v.title:"")}" required placeholder="e.g. Lake Como at Golden Hour" /></div>
       <div id="vision-image-fields" style="display:${v && v.type==='quote' ? 'none':'block'};">
         <div class="field"><label>Upload Image From Device</label><input type="file" name="file" accept="image/*" style="font-size:13px;padding:6px 0;" /></div>
-        <div class="field"><label>Or Paste Image URL</label><input class="input" name="imgUrl" value="${esc(v && v.img && !v.img.startsWith('media://') ? v.img : "")}" placeholder="https://..." /></div>
+        <div class="field"><label>Or Paste Image URL</label><input class="input" name="imgUrl" value="${esc(v && v.img && !v.img.startsWith('media://') && !v.img.startsWith('sb://') ? v.img : "")}" placeholder="https://..." /></div>
       </div>
       <div id="vision-quote-fields" style="display:${v && v.type==='quote' ? 'block':'none'};">
         <div class="field"><label>Quote / Affirmation</label><textarea class="textarea" name="quote">${esc(v?v.quote||"":"")}</textarea></div>
@@ -3706,7 +4109,7 @@ function openTravelModal(id = null) {
         <div class="field"><label>Status</label><select class="select" name="status">${["Dreaming","Planned","Visited","Completed"].map(s=>`<option value="${s}" ${t&&t.status===s?'selected':''}>${s}</option>`).join("")}</select></div>
       </div>
       <div class="field"><label>Upload Inspiration Photo</label><input type="file" name="file" accept="image/*" style="font-size:13px;" /></div>
-      <div class="field"><label>Or Image URL</label><input class="input" name="imgUrl" value="${esc(t && t.img && !t.img.startsWith('media://') ? t.img : "")}" /></div>
+      <div class="field"><label>Or Image URL</label><input class="input" name="imgUrl" value="${esc(t && t.img && !t.img.startsWith('media://') && !t.img.startsWith('sb://') ? t.img : "")}" /></div>
       <div class="field"><label>Why I Want to Visit</label><textarea class="textarea" name="why">${esc(t?t.why:"")}</textarea></div>
       <div style="display:flex;gap:12px;justify-content:flex-end;"><button type="button" class="btn btn-sm" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-solid btn-sm">Save Destination</button></div>
     </form>
@@ -3744,7 +4147,7 @@ function openTravelMemoryModal(id) {
       <div class="field"><label>Status</label><select class="select" name="status">${["Dreaming","Planned","Visited","Completed"].map(s=>`<option value="${s}" ${t.status===s?'selected':''}>${s}</option>`).join("")}</select></div>
       <div class="field"><label>Recorded Memories &amp; Stories</label><textarea class="textarea" style="min-height:130px;" name="memories" placeholder="Capture the smells, laughter, mornings, and moments worth keeping forever...">${esc(t.memories||"")}</textarea></div>
       <div class="field"><label>Add Memory Photographs (Multiple Allowed)</label><input type="file" name="photos" accept="image/*" multiple style="font-size:13px;" /></div>
-      ${(t.memoryPhotos||[]).length ? `<div class="journal-thumb-row" style="margin-bottom:18px;">${t.memoryPhotos.map(p=>`<img class="journal-thumb" data-media="${p.startsWith('media://')?esc(p):''}" src="${p.startsWith('media://')?(mediaCache.get(p)||''):esc(p)}" alt="Memory" />`).join("")}</div>` : ""}
+      ${(t.memoryPhotos||[]).length ? `<div class="journal-thumb-row" style="margin-bottom:18px;">${t.memoryPhotos.map(p=>`<img class="journal-thumb" data-media="${(p.startsWith('media://')||p.startsWith('sb://'))?esc(p):''}" src="${(p.startsWith('media://')||p.startsWith('sb://'))?(mediaCache.get(p)||''):esc(p)}" alt="Memory" />`).join("")}</div>` : ""}
       <div style="display:flex;gap:12px;justify-content:flex-end;"><button type="button" class="btn btn-sm" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-solid btn-sm">Save Memories</button></div>
     </form>
   `);
@@ -3965,7 +4368,7 @@ function openGoalModal(id = null) {
         <div class="field"><label>Progress % (0–100)</label><input class="input" type="number" min="0" max="100" name="progress" value="${g?g.progress:0}" /></div>
       </div>
       <div class="field"><label>Inspiration Image Upload</label><input type="file" name="file" accept="image/*" style="font-size:13px;" /></div>
-      <div class="field"><label>Or Image URL</label><input class="input" name="imgUrl" value="${esc(g && g.img && !g.img.startsWith('media://') ? g.img : "")}" /></div>
+      <div class="field"><label>Or Image URL</label><input class="input" name="imgUrl" value="${esc(g && g.img && !g.img.startsWith('media://') && !g.img.startsWith('sb://') ? g.img : "")}" /></div>
       <div class="field"><label>Description</label><textarea class="textarea" name="desc">${esc(g?g.desc:"")}</textarea></div>
       <div class="field"><label>Milestones (One per line)</label><textarea class="textarea" name="milestones" placeholder="First milestone&#10;Second milestone&#10;Final celebration">${esc(msText)}</textarea></div>
       <div class="field"><label>Notes</label><textarea class="textarea" name="notes">${esc(g?g.notes:"")}</textarea></div>
@@ -4244,7 +4647,7 @@ function renderJournalEntries() {
         <p style="white-space:pre-line;color:var(--body);font-size:15px;line-height:1.78;">${esc(j.body)}</p>
         ${(j.photos||[]).length ? `
           <div class="journal-thumb-row">
-            ${j.photos.map(p => `<img class="journal-thumb" data-media="${p.startsWith('media://')?esc(p):''}" src="${p.startsWith('media://')?(mediaCache.get(p)||''):esc(p)}" alt="Journal attachment" onclick="openImgLightbox(this.src,'${esc(j.title)}')" />`).join("")}
+            ${j.photos.map(p => `<img class="journal-thumb" data-media="${(p.startsWith('media://')||p.startsWith('sb://'))?esc(p):''}" src="${(p.startsWith('media://')||p.startsWith('sb://'))?(mediaCache.get(p)||''):esc(p)}" alt="Journal attachment" onclick="openImgLightbox(this.src,'${esc(j.title)}')" />`).join("")}
           </div>
         ` : ""}
         <div style="margin-top:20px;padding-top:12px;border-top:1px solid rgba(182,147,94,0.16);display:flex;gap:14px;">
@@ -4262,7 +4665,7 @@ function removeJournalPhoto(jid, idx) {
   const j = state.journalEntries.find(x => x.id === jid);
   if (!j || !j.photos) return;
   const removed = j.photos.splice(idx, 1)[0];
-  if (removed && removed.startsWith("media://")) DB.deleteMedia(removed);
+  if (removed && (removed.startsWith("media://") || removed.startsWith("sb://"))) DB.deleteMedia(removed);
   persist();
   openJournalModal(jid);
   hydrateMediaImages();
@@ -4287,7 +4690,7 @@ function openJournalModal(id = null) {
           <div class="journal-thumb-row" style="margin-top:8px;">
             ${j.photos.map((p, idx) => `
               <div style="position:relative;display:inline-block;">
-                <img class="journal-thumb" data-media="${p.startsWith('media://')?esc(p):''}" src="${p.startsWith('media://')?(mediaCache.get(p)||''):esc(p)}" alt="Attachment" />
+                <img class="journal-thumb" data-media="${(p.startsWith('media://')||p.startsWith('sb://'))?esc(p):''}" src="${(p.startsWith('media://')||p.startsWith('sb://'))?(mediaCache.get(p)||''):esc(p)}" alt="Attachment" />
                 <button type="button" onclick="removeJournalPhoto('${j.id}',${idx})" style="position:absolute;top:4px;right:4px;background:rgba(38,27,23,0.8);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:10px;cursor:pointer;">✕</button>
               </div>
             `).join("")}
@@ -4628,33 +5031,39 @@ function deleteProgressMilestone(source, goalId, msId) {
 /* =====================================================================
    PART 11 — APPLICATION BOOTSTRAP
    ===================================================================== */
+function normalizeState() {
+  if (!state || !state.profile) return;
+  if (state.profile.dayMode === "ordinary" || !state.profile.dayMode) state.profile.dayMode = "full";
+  if (!Array.isArray(state.customMilestones)) state.customMilestones = [];
+  if (!state.customImages) state.customImages = {};
+  if (state.wealth && typeof state.wealth.note === "string" && state.wealth.note.includes("sample placeholders")) {
+    state.wealth.note = "";
+  }
+  if (state.wealth && typeof state.wealth.note === "string") {
+    state.wealth.note = state.wealth.note.replace(/\s*INR\s*/g, " ");
+  }
+  if (Array.isArray(state.rituals)) {
+    state.rituals.forEach(r => { if (r.title === "Money Check-In (INR)") r.title = "Money Check-In"; });
+  }
+  if (Array.isArray(state.goals)) {
+    state.goals.forEach(g => { if (typeof g.desc === "string") g.desc = g.desc.replace(/ in INR/g, ""); });
+  }
+  if (state.framework) {
+    Object.values(state.framework).forEach(fw => {
+      if (Array.isArray(fw.weeklyPriorities)) {
+        fw.weeklyPriorities = fw.weeklyPriorities.map(p => p.replace(/ in INR/g, "").replace("Career Exploration Lab", "career direction & ideas"));
+      }
+    });
+  }
+}
+
 async function boot() {
   await DB.init();
+  Cloud.init();
   const saved = await DB.loadState();
   if (saved && saved.profile) {
     state = saved;
-    if (state.profile.dayMode === "ordinary" || !state.profile.dayMode) state.profile.dayMode = "full";
-    if (!Array.isArray(state.customMilestones)) state.customMilestones = [];
-    if (!state.customImages) state.customImages = {};
-    if (state.wealth && typeof state.wealth.note === "string" && state.wealth.note.includes("sample placeholders")) {
-      state.wealth.note = "";
-    }
-    if (state.wealth && typeof state.wealth.note === "string") {
-      state.wealth.note = state.wealth.note.replace(/\s*INR\s*/g, " ");
-    }
-    if (Array.isArray(state.rituals)) {
-      state.rituals.forEach(r => { if (r.title === "Money Check-In (INR)") r.title = "Money Check-In"; });
-    }
-    if (Array.isArray(state.goals)) {
-      state.goals.forEach(g => { if (typeof g.desc === "string") g.desc = g.desc.replace(/ in INR/g, ""); });
-    }
-    if (state.framework) {
-      Object.values(state.framework).forEach(fw => {
-        if (Array.isArray(fw.weeklyPriorities)) {
-          fw.weeklyPriorities = fw.weeklyPriorities.map(p => p.replace(/ in INR/g, "").replace("Career Exploration Lab", "career direction & ideas"));
-        }
-      });
-    }
+    normalizeState();
   } else {
     state = createInitialState();
     await DB.saveState(state);
@@ -4670,6 +5079,8 @@ async function boot() {
   if (state.auth && state.auth.enabled && state.auth.requireOnOpen) {
     lockSanctuary();
   }
+  // Silently restore Supabase session & sync cloud state in the background
+  Cloud.restoreSession();
 }
 boot();
 </script>
