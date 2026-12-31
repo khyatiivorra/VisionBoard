@@ -800,41 +800,37 @@
     justify-content: center;
   }
 
-  /* Asymmetrical 3-photo luxury hero collage */
+  /* Hero Vision Board single showcase frame */
   .hero-collage {
-    display: grid;
-    grid-template-columns: 1.25fr 0.9fr;
-    grid-template-rows: 240px 210px;
-    gap: 16px;
+    position: relative;
+    max-width: 460px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .hero-vb-frame {
+    border-radius: 2px;
+    box-shadow: var(--shadow-photo);
+    overflow: hidden;
+    border: 1px solid rgba(182, 147, 94, 0.28);
+    background: #F7F1E9;
+    cursor: pointer;
     position: relative;
   }
-  .hero-photo-main {
-    grid-row: 1 / 3;
-    border-radius: 2px;
-    box-shadow: var(--shadow-photo);
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.65);
+  .hero-vb-frame img {
+    width: 100%;
+    height: auto;
+    max-height: 580px;
+    object-fit: contain;
+    display: block;
   }
-  .hero-photo-top {
-    border-radius: 2px;
-    box-shadow: var(--shadow-photo);
-    overflow: hidden;
-    transform: translateY(-10px);
-    border: 1px solid rgba(255,255,255,0.65);
-  }
-  .hero-photo-bottom {
-    border-radius: 2px;
-    box-shadow: var(--shadow-photo);
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.65);
-  }
+  .hero-vb-frame .img-edit-btn { top: 12px; right: 12px; bottom: auto; }
   .hero-collage-badge {
-    position: absolute;
-    bottom: -18px;
-    left: 24px;
+    position: relative;
+    margin: -22px auto 0;
+    width: fit-content;
     background: var(--ivory);
     border: 1px solid var(--gold-hair);
-    padding: 12px 22px;
+    padding: 12px 24px;
     box-shadow: var(--shadow-soft);
     display: flex;
     align-items: center;
@@ -1515,8 +1511,8 @@
     .container, .container-narrow { padding: 0 18px; }
     .aspirations-grid, .pillars-grid, .grid-3 { grid-template-columns: 1fr; }
     .asp-tile:nth-child(3n+2) .asp-tile-media { margin-top: 0; aspect-ratio: 4 / 4.6; }
-    .hero-collage { grid-template-rows: 170px 150px; gap: 10px; }
-    .hero-collage-badge { position: static; margin-top: 12px; grid-column: 1 / -1; justify-content: center; }
+    .hero-collage { max-width: 390px; }
+    .hero-collage-badge { margin-top: 12px; justify-content: center; flex-wrap: wrap; text-align: center; }
     .kpi-strip { grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-box { padding: 26px 20px; }
   }
@@ -2957,15 +2953,16 @@ function renderHome() {
             <p class="hero-quote">“A beautiful life is not found. It is created.”</p>
             <p class="hero-tagline">${esc(state.profile.welcomeLine)}</p>
             <div class="hero-cta-row">
-              <button class="btn btn-solid" onclick="document.getElementById('life-creating').scrollIntoView({behavior:'smooth'})">Explore My Vision</button>
-              <button class="btn" onclick="navigate('vision')">Open Moodboard</button>
+              <button class="btn btn-solid" onclick="navigate('vision')">Explore My Vision</button>
+              <button class="btn" onclick="navigate('growth')">Open My Growth</button>
             </div>
           </div>
 
           <div class="hero-collage">
-            <div class="hero-photo-main img-frame">${imgTag(getSlotImg('heroMain', PHOTOS.morningHero), "Morning sanctuary in warm light")}${imgEditBtn('heroMain', 'Hero Main Photo')}</div>
-            <div class="hero-photo-top img-frame">${imgTag(getSlotImg('heroTop', PHOTOS.travelUdaipurBoat), "Udaipur heritage horizon")}${imgEditBtn('heroTop', 'Hero Top Photo')}</div>
-            <div class="hero-photo-bottom img-frame">${imgTag(getSlotImg('heroBottom', PHOTOS.homeInterior), "Calm ceramic sanctuary")}${imgEditBtn('heroBottom', 'Hero Bottom Photo')}</div>
+            <div class="hero-vb-frame img-frame" onclick="openImgLightbox(this.querySelector('img').src,'My Goals — Vision Board')">
+              ${imgTag(getSlotImg('progressVisionBoard', PHOTOS.progressVisionBoard), 'My Goals Vision Board')}
+              ${imgEditBtn('progressVisionBoard', 'Vision Board Collage')}
+            </div>
             <div class="hero-collage-badge">
               <span class="eyebrow eyebrow-forest" style="font-size:10px;">Current Chapter · ${esc(state.profile.activeYear)}</span>
               <span style="color:var(--gold);">•</span>
@@ -3019,60 +3016,6 @@ function renderHome() {
             </p>
             <button class="btn-link" onclick="navigate('rituals')">Open My Rituals →</button>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- THE LIFE I'M CREATING — 12 EDITORIAL IMAGE TILES -->
-    <section id="life-creating" class="aspirations-section">
-      <div class="container">
-        <div style="text-align:center;">
-          <span class="eyebrow eyebrow-gold">Visual Anthology · ${esc(state.profile.activeYear)}</span>
-          <h2 style="font-size:clamp(2.5rem,5vw,4rem);font-style:italic;margin:12px 0 10px;">The Life I’m Creating</h2>
-          <div class="ornament"><span class="ornament-dot"></span></div>
-          <p style="color:var(--muted);max-width:560px;margin:0 auto;">Twelve curated invitations into the woman, spaces, freedom, and experiences I am intentionally calling forward.</p>
-        </div>
-
-        <div class="aspirations-grid">
-          ${state.aspirations12.map(a => `
-            <div class="asp-tile" role="button" tabindex="0" onclick="navigate('${esc(a.target)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate('${esc(a.target)}');}">
-              <div class="asp-tile-media img-frame">
-                ${imgTag(a.img, a.title)}
-                <span class="asp-tile-num">${esc(a.num)}</span>
-                ${imgEditBtn('asp:' + a.id, a.title)}
-              </div>
-              <div class="asp-tile-meta">
-                <span class="asp-tile-cat">${esc(a.cat)}</span>
-                <h3>${esc(a.title)}</h3>
-                <p>${esc(a.desc)}</p>
-                <span class="btn-link">Explore Chapter →</span>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-    </section>
-
-    <!-- SIX LIFE PILLARS PREVIEW -->
-    <section class="pillars-preview">
-      <div class="container">
-        <div style="text-align:center;">
-          <span class="eyebrow eyebrow-forest">Six Foundational Pillars</span>
-          <h2 style="font-size:clamp(2.2rem,4vw,3.3rem);font-style:italic;margin:12px 0 8px;">My Growth Sanctuary</h2>
-          <p style="color:var(--muted);max-width:560px;margin:0 auto;">Every pillar opens its own dedicated journal, tracker, and curated gallery.</p>
-        </div>
-        <div class="pillars-grid">
-          ${PILLARS.map((p, i) => `
-            <div class="pillar-card" onclick="navigate('growth:${p.id}')">
-              <div>
-                <div class="pillar-icon"><span class="serif-italic" style="font-size:20px;">0${i+1}</span></div>
-                <span class="eyebrow eyebrow-${p.color}" style="font-size:9.5px;">${esc(p.short)}</span>
-                <h3 style="font-size:28px;font-style:italic;margin:8px 0 10px;">${esc(p.name)}</h3>
-                <p style="font-size:13.5px;color:var(--muted);margin-bottom:20px;">${esc(p.desc)}</p>
-              </div>
-              <div><span class="btn-link">Enter Pillar →</span></div>
-            </div>
-          `).join("")}
         </div>
       </div>
     </section>
@@ -3134,7 +3077,6 @@ function renderVision() {
       <div class="botanical-corner botanical-tl">${BOTANICAL_SVG}</div>
       <span class="eyebrow eyebrow-gold">Curated Editorial Moodboard · ${esc(year)}</span>
       <h1>My Vision Board</h1>
-      <p class="subtitle">Pin photographs from your device, image URLs, and personal affirmations. Rearrange freely and seal visions as they become your reality.</p>
       <div class="ornament"><span class="ornament-dot"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
         <button class="btn btn-solid" onclick="openVisionModal()">+ Add Vision / Upload Photo</button>
@@ -3144,10 +3086,10 @@ function renderVision() {
 
     <div class="container" style="padding-bottom:64px;">
       <div class="pill-filters">
-        ${["All", ...state.visionCategories].map(c => `<button class="pill ${visionFilterCat===c?'active':''}" onclick="visionFilterCat='${esc(c)}';renderApp();">${esc(c)}</button>`).join("")}
+        ${state.visionCategories.map(c => `<button class="pill ${visionFilterCat===c?'active':''}" onclick="visionFilterCat=(visionFilterCat==='${esc(c)}'?'All':'${esc(c)}');renderApp();">${esc(c)}</button>`).join("")}
       </div>
       <div class="pill-filters" style="margin-top:-14px;margin-bottom:34px;">
-        ${["All","Dreaming","Achieved"].map(s => `<button class="pill ${visionFilterStatus===s?'active':''}" onclick="visionFilterStatus='${s}';renderApp();">${s}</button>`).join("")}
+        ${["Dreaming","Achieved"].map(s => `<button class="pill ${visionFilterStatus===s?'active':''}" onclick="visionFilterStatus=(visionFilterStatus==='${s}'?'All':'${s}');renderApp();">${s}</button>`).join("")}
       </div>
 
       ${items.length === 0 ? `
@@ -3195,7 +3137,6 @@ function renderVision() {
           `).join("")}
         </div>
       `}
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:24px;font-style:italic;">Tip: Drag any vision card onto another or use ← → arrows to curate your moodboard rhythm.</p>
     </div>
   `;
 }
@@ -3396,7 +3337,6 @@ function renderGrowth() {
     <div class="page-header" style="padding-bottom:28px;">
       <span class="eyebrow eyebrow-forest">Six Foundational Pillars</span>
       <h1>My Growth Sanctuary</h1>
-      <p class="subtitle">Dedicated editorial chapters for identity, wellness, career &amp; purpose, financial freedom, travel, and the art of living.</p>
     </div>
     <div class="container" style="padding-bottom:64px;">
       <div class="tab-bar">
@@ -3625,7 +3565,10 @@ function renderHealthTab() {
             <div style="font-family:var(--font-serif);font-size:20px;margin:4px 0;">${esc(m.metric)}</div>
             <div style="color:var(--forest);font-weight:500;font-size:14px;">${esc(m.value)}</div>
             <p style="font-size:12.5px;color:var(--muted);margin:6px 0 0;">${esc(m.note)}</p>
-            <button class="btn-link" style="font-size:9px;margin-top:8px;color:#8B2F2F;" onclick="deleteHealthMilestone('${m.id}')">Remove</button>
+            <div style="margin-top:8px;display:flex;gap:12px;">
+              <button class="btn-link" style="font-size:9px;" onclick="openHealthMilestoneModal('${m.id}')">Edit</button>
+              <button class="btn-link" style="font-size:9px;color:#8B2F2F;" onclick="deleteHealthMilestone('${m.id}')">Remove</button>
+            </div>
           </div>
         `).join("")}
       </div>
@@ -3731,26 +3674,35 @@ function deleteHealthLog(id) {
   state.healthLogs = state.healthLogs.filter(x => x.id !== id);
   persist(); renderApp();
 }
-function openHealthMilestoneModal() {
+function openHealthMilestoneModal(id = null) {
+  const m = id ? state.healthMilestones.find(x => x.id === id) : null;
   openModal(`
     <div class="eyebrow eyebrow-sage">Wellness Progress</div>
-    <h3 style="font-size:30px;font-style:italic;margin:8px 0 18px;">Add Measurement / Milestone</h3>
-    <form onsubmit="saveHealthMilestone(event)">
+    <h3 style="font-size:30px;font-style:italic;margin:8px 0 18px;">${m ? "Edit Measurement / Milestone" : "Add Measurement / Milestone"}</h3>
+    <form onsubmit="saveHealthMilestone(event,'${id||""}')">
       <div class="field-row">
-        <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${todayISO()}" required /></div>
-        <div class="field"><label>Metric / Milestone</label><input class="input" name="metric" required placeholder="e.g. 5km Jog, Strength Goal" /></div>
+        <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${m?m.date:todayISO()}" required /></div>
+        <div class="field"><label>Metric / Milestone</label><input class="input" name="metric" value="${esc(m?m.metric:"")}" required placeholder="e.g. 5km Jog, Strength Goal" /></div>
       </div>
-      <div class="field"><label>Recorded Value</label><input class="input" name="value" required placeholder="e.g. Completed comfortably" /></div>
-      <div class="field"><label>Notes</label><textarea class="textarea" name="note"></textarea></div>
-      <div style="display:flex;gap:12px;justify-content:flex-end;"><button type="button" class="btn btn-sm" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-solid btn-sm">Save</button></div>
+      <div class="field"><label>Recorded Value</label><input class="input" name="value" value="${esc(m?m.value:"")}" required placeholder="e.g. Completed comfortably" /></div>
+      <div class="field"><label>Notes</label><textarea class="textarea" name="note">${esc(m?m.note:"")}</textarea></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;"><button type="button" class="btn btn-sm" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-solid btn-sm">${m ? "Save Changes" : "Save"}</button></div>
     </form>
   `);
 }
-function saveHealthMilestone(e) {
+function saveHealthMilestone(e, id) {
   e.preventDefault();
   const fd = new FormData(e.target);
-  state.healthMilestones.unshift({ id: uid("hm"), date: fd.get("date"), metric: fd.get("metric").trim(), value: fd.get("value").trim(), note: fd.get("note").trim() });
-  persist(); closeModal(); renderApp(); toast("Milestone logged.");
+  const obj = { date: fd.get("date"), metric: fd.get("metric").trim(), value: fd.get("value").trim(), note: fd.get("note").trim() };
+  if (id) {
+    const m = state.healthMilestones.find(x => x.id === id);
+    if (m) Object.assign(m, obj);
+    toast("Milestone updated.");
+  } else {
+    state.healthMilestones.unshift({ id: uid("hm"), ...obj });
+    toast("Milestone logged.");
+  }
+  persist(); closeModal(); renderApp();
 }
 function deleteHealthMilestone(id) {
   state.healthMilestones = state.healthMilestones.filter(x => x.id !== id);
@@ -4256,7 +4208,6 @@ function renderGoals() {
     <div class="page-header" style="padding-bottom:32px;">
       <span class="eyebrow eyebrow-gold">Chapter ${esc(year)} · Goal Architecture</span>
       <h1>My Goals</h1>
-      <p class="subtitle">Intentional milestones paired with inspiration imagery, priorities, notes, and gentle archiving.</p>
       <div class="ornament"><span class="ornament-dot"></span></div>
       <button class="btn btn-solid" onclick="openGoalModal()">+ Create New Goal</button>
     </div>
@@ -4447,7 +4398,6 @@ function renderRituals() {
     <div class="page-header" style="padding-bottom:30px;">
       <span class="eyebrow eyebrow-sage">Gentle Consistency · Zero Guilt</span>
       <h1>My Daily Rituals</h1>
-      <p class="subtitle">Choose today’s mode — Energetic or Difficult — and let every compassionate act keep your rhythm alive.</p>
       <div class="mode-selector">
         <button class="mode-btn ${mode==='full'?'active':''}" onclick="setDayMode('full')">Energetic Day</button>
         <button class="mode-btn ${mode==='difficult'?'active':''}" onclick="setDayMode('difficult')">Difficult Day</button>
@@ -4643,7 +4593,6 @@ function renderJournal() {
     <div class="page-header" style="padding-bottom:28px;">
       <span class="eyebrow eyebrow-plum">Private Pages · ${esc(state.profile.activeYear)}</span>
       <h1>My Journal</h1>
-      <p class="subtitle">Document dated reflections with photographs, and pause each month for honest, loving course correction.</p>
     </div>
     <div class="container-narrow" style="padding-bottom:64px;">
       <div class="tab-bar">
