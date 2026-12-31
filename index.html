@@ -4438,6 +4438,7 @@ function calcFlexibleStreak(ritual) {
 
 function renderRituals() {
   const mode = state.profile.dayMode === "difficult" ? "difficult" : "full";
+  const fw = getCurrentFramework();
   const last14 = getLastNDates(14, ritualDate);
   const avgConsistency = state.rituals.length ? Math.round(state.rituals.reduce((s,r)=>s+calcWeeklyConsistency(r),0)/state.rituals.length) : 0;
   const doneToday = state.rituals.filter(r => r.completions[ritualDate] === "done" || r.completions[ritualDate] === "rest").length;
@@ -4453,7 +4454,31 @@ function renderRituals() {
       </div>
     </div>
 
-    <div class="container-narrow" style="padding-bottom:64px;">
+    <div class="container" style="margin-bottom:44px;">
+      <div class="framework-grid" style="margin-top:0;">
+        <div class="card">
+          <span class="eyebrow eyebrow-gold">One Monthly Objective</span>
+          <p class="serif-italic" style="font-size:21px;color:var(--chocolate);margin:14px 0 16px;line-height:1.45;">${esc(fw.monthlyObjective)}</p>
+          <button class="btn-link" onclick="openFrameworkModal()">Edit Focus</button>
+        </div>
+        <div class="card card-sage">
+          <span class="eyebrow eyebrow-forest">Three Weekly Priorities</span>
+          <ul style="list-style:none;padding:0;margin:14px 0 16px;">
+            ${fw.weeklyPriorities.map((p,i) => `<li style="padding:5px 0;border-bottom:1px solid rgba(26,58,44,0.1);font-size:14px;"><span style="color:var(--gold);margin-right:8px;">0${i+1}</span>${esc(p)}</li>`).join("")}
+          </ul>
+          <button class="btn-link" onclick="openFrameworkModal()">Refine Week</button>
+        </div>
+        <div class="card card-rose">
+          <span class="eyebrow eyebrow-plum">${mode==='difficult'?'Today · Soft Minimum':'Today · Energetic Intention'}</span>
+          <p class="serif-italic" style="font-size:21px;color:var(--chocolate);margin:14px 0 16px;line-height:1.45;">
+            ${mode==='difficult' ? esc(fw.dailyMinimum) : "Honor the full morning routine, focused work block, mindful movement, and calm evening reflection."}
+          </p>
+          <button class="btn-link" onclick="openFrameworkModal()">Edit Minimum</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rituals-list" class="container-narrow" style="padding-bottom:64px;">
       <div class="kpi-strip" style="grid-template-columns:repeat(3,minmax(0,1fr));">
         <div class="kpi-box" style="overflow:visible;">
           <div class="kpi-lbl">Selected Date</div>
