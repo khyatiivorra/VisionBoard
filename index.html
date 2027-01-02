@@ -2292,16 +2292,16 @@ function openCloudModal() {
     <div class="eyebrow eyebrow-gold">Sync Across Laptop &amp; Phone</div>
     <h3 style="font-size:32px;font-style:italic;margin:8px 0 10px;">Cloud Sanctuary Account</h3>
     <p style="font-size:13.5px;color:var(--muted);margin-bottom:20px;">Create your private account once, then sign in on any device to keep all entries and uploaded photos synced privately.</p>
-    <div class="tab-bar" style="justify-content:flex-start;margin-bottom:22px;">
-      <button type="button" class="tab-btn ${tab==='signin'?'active':''}" onclick="Cloud.authTab='signin';openCloudModal();">Sign In</button>
-      <button type="button" class="tab-btn ${tab==='signup'?'active':''}" onclick="Cloud.authTab='signup';openCloudModal();">Create Account</button>
-      <button type="button" class="tab-btn ${tab==='reset'?'active':''}" onclick="Cloud.authTab='reset';openCloudModal();">Reset Password</button>
+    <div class="tab-bar" style="justify-content:flex-start;margin-bottom:22px;gap:6px 18px;">
+      <button type="button" class="tab-btn ${tab==='signin'?'active':''}" style="font-size:17px;" onclick="Cloud.authTab='signin';openCloudModal();">Sign In</button>
+      <button type="button" class="tab-btn ${tab==='signup'?'active':''}" style="font-size:17px;" onclick="Cloud.authTab='signup';openCloudModal();">Create Account</button>
+      <button type="button" class="tab-btn ${tab==='reset'?'active':''}" style="font-size:17px;" onclick="Cloud.authTab='reset';openCloudModal();">Reset Password</button>
     </div>
     <form onsubmit="handleCloudAuth(event,'${tab}')">
       <div class="field"><label>Email Address</label><input class="input" type="email" name="email" required placeholder="you@example.com" autocomplete="email" /></div>
       ${tab !== 'reset' ? `<div class="field"><label>Password</label><input class="input" type="password" name="password" required minlength="6" placeholder="At least 6 characters" autocomplete="${tab==='signup'?'new-password':'current-password'}" /></div>` : ''}
       <p id="cloud-auth-msg" style="font-size:13px;min-height:18px;margin-bottom:14px;color:var(--plum);"></p>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn btn-sm" onclick="closeModal()">Continue Locally</button>
         <button type="submit" id="cloud-auth-submit" class="btn btn-solid btn-sm">${tab==='signin'?'Sign In &amp; Sync':tab==='signup'?'Create Private Account':'Send Reset Link'}</button>
       </div>
