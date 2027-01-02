@@ -1303,6 +1303,75 @@
     color: var(--ink);
   }
   .am-hour-input:focus { outline: none; border-bottom-color: var(--forest); }
+  /* Becoming Her Daily Practice Tracker */
+  .gp-tracker-card {
+    background: #FFFDF9;
+    border: 1px solid var(--gold-hair);
+    padding: 28px;
+    margin-bottom: 34px;
+    box-shadow: var(--shadow-soft);
+  }
+  .gp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .gp-date-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+  .gp-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 1.05fr) auto minmax(180px, 1.2fr);
+    gap: 14px 20px;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid rgba(182,147,94,0.18);
+    background: var(--ivory);
+    margin-bottom: 10px;
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .gp-row.done { background: var(--sage-wash); border-color: rgba(26,58,44,0.34); }
+  .gp-row.rest { background: var(--rose-wash); border-color: rgba(183,135,136,0.38); }
+  .gp-toggle-group { display: inline-flex; gap: 6px; flex-wrap: nowrap; }
+  .gp-btn {
+    padding: 7px 13px;
+    border: 1px solid var(--border-strong);
+    background: #FFFDF9;
+    color: var(--body);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    cursor: pointer;
+    border-radius: 1px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .gp-btn:hover { border-color: var(--forest); color: var(--forest); }
+  .gp-btn.active-done { background: var(--forest); border-color: var(--forest); color: var(--ivory); }
+  .gp-btn.active-rest { background: var(--rose); border-color: var(--rose); color: #FFF; }
+  .gp-note {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--gold-hair);
+    padding: 6px 2px;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .gp-note:focus { outline: none; border-bottom-color: var(--forest); }
+  @media (max-width: 860px) {
+    .gp-row { grid-template-columns: 1fr; gap: 10px; }
+    .gp-tracker-card { padding: 20px 16px; }
+  }
   .am-ref-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2943,6 +3012,10 @@ let ritualDate = todayISO();
 let ritualCalOpen = false;
 let ritualCalYear = new Date().getFullYear();
 let ritualCalMonth = new Date().getMonth();
+let growthDate = todayISO();
+let growthCalOpen = false;
+let growthCalYear = new Date().getFullYear();
+let growthCalMonth = new Date().getMonth();
 let reviewMonth = 0; // 0 = Jan
 let compareMonth = -1;
 let cycleCalYear = new Date().getFullYear();
@@ -3061,6 +3134,7 @@ document.addEventListener("click", () => {
   const m = document.getElementById("year-menu");
   if (m) m.classList.remove("open");
   if (ritualCalOpen) { ritualCalOpen = false; renderApp(); }
+  if (growthCalOpen) { growthCalOpen = false; renderApp(); }
 });
 
 function switchYear(year) {
@@ -3637,9 +3711,144 @@ function renderGrowth() {
 }
 
 /* A. BECOMING HER */
+const BECOMING_DAILY_AREAS = [
+  { id: "standards", name: "Standards & Boundaries", hint: "Say yes & no cleanly without over-explaining" },
+  { id: "emotional", name: "Emotional Independence", hint: "Stay grounded; avoid over-reacting or over-empathising" },
+  { id: "confidence", name: "Confidence Exercises", hint: "Keep promises to myself & trust my judgement" },
+  { id: "communication", name: "Communication Skills", hint: "Speak clearly, concisely & negotiate calmly" },
+  { id: "mindset", name: "2027 Mindset Shifts", hint: "Stop overthinking, waiting, or collecting without doing" },
+  { id: "reading", name: "Reading & Learning", hint: "10+ pages or 30 min useful learning today" },
+  { id: "discipline", name: "Organisation & Discipline", hint: "Order my space, cut mindless scrolling & stay focused" }
+];
+
+function renderGrowthCalendarInner() {
+  const first = new Date(growthCalYear, growthCalMonth, 1).getDay();
+  const dim = new Date(growthCalYear, growthCalMonth + 1, 0).getDate();
+  const tIso = todayISO();
+  let cells = "";
+  for (let i = 0; i < first; i++) cells += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= dim; d++) {
+    const iso = `${growthCalYear}-${String(growthCalMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const hasLog = state.becomingDaily && state.becomingDaily[iso] && Object.values(state.becomingDaily[iso]).some(e => e && (e.status === "done" || e.status === "rest"));
+    const cls = ["cal-day"];
+    if (iso === growthDate) cls.push("selected-date");
+    else if (iso === tIso) cls.push("today");
+    cells += `<div class="${cls.join(" ")}" onclick="selectGrowthDate('${iso}')">${d}${hasLog && iso !== growthDate ? '<span class="cal-dot"></span>' : ''}</div>`;
+  }
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="shiftGrowthCal(-1)">←</button>
+      <span style="font-family:var(--font-serif);font-size:18px;font-weight:500;color:var(--chocolate);">${MONTHS[growthCalMonth]} ${growthCalYear}</span>
+      <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="shiftGrowthCal(1)">→</button>
+    </div>
+    <div class="calendar-grid">
+      ${["Su","Mo","Tu","We","Th","Fr","Sa"].map(h=>`<div class="cal-head">${h}</div>`).join("")}
+      ${cells}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+      <button type="button" class="btn-link" style="font-size:9px;" onclick="selectGrowthDate('${tIso}')">Today</button>
+      <button type="button" class="btn-link" style="font-size:9px;" onclick="growthCalOpen=false;renderApp();">Close</button>
+    </div>
+  `;
+}
+function toggleGrowthCalendar(e) {
+  e.stopPropagation();
+  const d = new Date(growthDate + "T12:00:00");
+  if (!isNaN(d)) { growthCalYear = d.getFullYear(); growthCalMonth = d.getMonth(); }
+  growthCalOpen = !growthCalOpen;
+  renderApp();
+}
+function shiftGrowthCal(dir) {
+  growthCalMonth += dir;
+  if (growthCalMonth < 0) { growthCalMonth = 11; growthCalYear--; }
+  if (growthCalMonth > 11) { growthCalMonth = 0; growthCalYear++; }
+  renderApp();
+}
+function shiftGrowthDate(delta) {
+  const d = new Date(growthDate + "T12:00:00");
+  d.setDate(d.getDate() + delta);
+  growthDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  growthCalOpen = false;
+  renderApp();
+}
+function selectGrowthDate(iso) {
+  growthDate = iso;
+  growthCalOpen = false;
+  renderApp();
+}
+function toggleGrowthDaily(areaId, statusVal) {
+  if (!state.becomingDaily) state.becomingDaily = {};
+  if (!state.becomingDaily[growthDate]) state.becomingDaily[growthDate] = {};
+  const cur = state.becomingDaily[growthDate][areaId] || { status: "", note: "" };
+  cur.status = cur.status === statusVal ? "" : statusVal;
+  state.becomingDaily[growthDate][areaId] = cur;
+  persist();
+  renderApp();
+}
+function updateGrowthDailyNote(areaId, note) {
+  if (!state.becomingDaily) state.becomingDaily = {};
+  if (!state.becomingDaily[growthDate]) state.becomingDaily[growthDate] = {};
+  const cur = state.becomingDaily[growthDate][areaId] || { status: "", note: "" };
+  cur.note = note;
+  state.becomingDaily[growthDate][areaId] = cur;
+  persist();
+}
+
 function renderBecomingTab() {
+  if (!state.becomingDaily) state.becomingDaily = {};
+  const dayMap = state.becomingDaily[growthDate] || {};
+  const last14 = getLastNDates(14, growthDate);
+  const doneCount = BECOMING_DAILY_AREAS.filter(a => dayMap[a.id] && (dayMap[a.id].status === "done" || dayMap[a.id].status === "rest")).length;
   const groups = ["Standards & Boundaries","Confidence Exercises","Emotional Independence","Communication Skills","Organisation & Discipline","Reading & Learning","New Skills & Hobbies","Personal Milestones"];
   return `
+    <!-- DAILY PRACTICE TRACKER WITH CALENDAR DATE PICKER & TOGGLES -->
+    <div class="gp-tracker-card">
+      <div class="gp-header">
+        <div>
+          <span class="eyebrow eyebrow-forest">Daily Practice Check-In · ${doneCount} / ${BECOMING_DAILY_AREAS.length} Honoured</span>
+          <h3 style="font-size:30px;font-style:italic;margin:4px 0 0;">How I Lived Today</h3>
+        </div>
+        <div class="gp-date-controls">
+          <button type="button" class="icon-btn" title="Previous Day" onclick="shiftGrowthDate(-1)">←</button>
+          <div class="date-picker-wrap" style="margin:0;">
+            <button type="button" class="date-trigger-btn" onclick="toggleGrowthCalendar(event)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="1"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>${fmtDate(growthDate)}</span>
+            </button>
+            <div class="date-popover ${growthCalOpen?'open':''}" onclick="event.stopPropagation()">
+              ${renderGrowthCalendarInner()}
+            </div>
+          </div>
+          <button type="button" class="icon-btn" title="Next Day" onclick="shiftGrowthDate(1)">→</button>
+        </div>
+      </div>
+
+      ${BECOMING_DAILY_AREAS.map(a => {
+        const entry = dayMap[a.id] || { status: "", note: "" };
+        return `
+          <div class="gp-row ${entry.status === 'done' ? 'done' : entry.status === 'rest' ? 'rest' : ''}">
+            <div>
+              <div style="font-family:var(--font-serif);font-size:20px;font-weight:500;color:var(--chocolate);">${esc(a.name)}</div>
+              <div style="font-size:11.5px;color:var(--muted);">${esc(a.hint)}</div>
+              <div class="habit-dots" title="Last 14 days">
+                ${last14.map(d => {
+                  const st = state.becomingDaily[d] && state.becomingDaily[d][a.id] ? state.becomingDaily[d][a.id].status : "";
+                  return `<span class="habit-dot ${st==='done'?'done':st==='rest'?'rest':''}" title="${fmtDate(d)}"></span>`;
+                }).join("")}
+              </div>
+            </div>
+            <div class="gp-toggle-group">
+              <button type="button" class="gp-btn ${entry.status==='done'?'active-done':''}" onclick="toggleGrowthDaily('${a.id}','done')">Practiced ✓</button>
+              <button type="button" class="gp-btn ${entry.status==='rest'?'active-rest':''}" onclick="toggleGrowthDaily('${a.id}','rest')">Soft ☾</button>
+            </div>
+            <div>
+              <input class="gp-note" value="${esc(entry.note || '')}" placeholder="One-line reflection for ${fmtDate(growthDate)}..." onchange="updateGrowthDailyNote('${a.id}',this.value)" />
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+
     <div class="grid-2" style="margin-bottom:38px;align-items:stretch;">
       <div class="img-frame" style="min-height:300px;box-shadow:var(--shadow-photo);">${imgTag(getSlotImg('becomingBanner', PHOTOS.morningHero), "The Woman I Am Becoming")}${imgEditBtn('becomingBanner', 'Becoming Her Banner')}</div>
       <div class="card card-plum" style="display:flex;flex-direction:column;justify-content:center;">
@@ -5648,6 +5857,7 @@ function normalizeState() {
   if (state.profile.dayMode === "ordinary" || !state.profile.dayMode) state.profile.dayMode = "full";
   if (!Array.isArray(state.customMilestones)) state.customMilestones = [];
   if (!state.customImages) state.customImages = {};
+  if (!state.becomingDaily || typeof state.becomingDaily !== "object") state.becomingDaily = {};
   ensureAnalyticalMindSeeded();
   ensure2027MasterPlanSeeded();
   if (state.wealth && typeof state.wealth.note === "string" && state.wealth.note.includes("sample placeholders")) {
