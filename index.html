@@ -2582,6 +2582,107 @@ function ensureAnalyticalMindSeeded() {
   }
 }
 
+function ensure2027MasterPlanSeeded() {
+  if (!state) return;
+  const year = "2027";
+  const addUnique = (arr, item) => { if (!arr.some(x => x.id === item.id)) arr.push(item); };
+  const unshiftUnique = (arr, item) => { if (!arr.some(x => x.id === item.id)) arr.unshift(item); };
+
+  // A. 2027 Focus Priorities & Reduce List (stored cleanly on state.focus2027)
+  if (!state.focus2027) {
+    state.focus2027 = {
+      focus: ["Health", "Workout", "Upskilling", "Getting an employment opportunity", "Money", "Career", "Nutrition", "More peace"],
+      reduce: ["Mindless brain-rot scrolling", "Screen time", "Distractions", "Getting too emotional", "Overly empathetic"],
+      stopDoing: [
+        { id: "sd1", text: "Stop overthinking decisions", done: false },
+        { id: "sd2", text: "Stop constantly questioning your abilities", done: false },
+        { id: "sd3", text: "Stop collecting information without putting it into practice", done: false },
+        { id: "sd4", text: "Stop starting too many things simultaneously and finishing none", done: false },
+        { id: "sd5", text: "Stop waiting until you feel completely ready", done: false },
+        { id: "sd6", text: "Stop seeking external validation before trusting your judgement", done: false }
+      ],
+      financialSkills: [
+        { id: "fs1", name: "Investing", done: false },
+        { id: "fs2", name: "Financial planning", done: false },
+        { id: "fs3", name: "Asset allocation", done: false },
+        { id: "fs4", name: "Money management", done: false },
+        { id: "fs5", name: "Trading", done: false },
+        { id: "fs6", name: "Basic daily finance", done: false }
+      ]
+    };
+  }
+
+  // B. 7 Core 2027 Daily / Weekly Rituals
+  const rituals2027 = [
+    { id: "r_2027_sleep", title: "Consistent Sleep & Wake-Up Routine", category: "Health & Vitality", frequency: "Daily", full: "Fixed sleep & wake window with a calm wind-down routine", difficult: "Wind down 20 minutes earlier with screens put away", completions: {} },
+    { id: "r_2027_move", title: "3 Intentional Movement Sessions / Week", category: "Health & Vitality", frequency: "Weekly", full: "Complete at least 3 intentional workout, strength, or movement sessions", difficult: "10–15 minutes of gentle stretching or walking counts", completions: {} },
+    { id: "r_2027_read", title: "Read Every Day (10+ Pages)", category: "Art of Living", frequency: "Daily", full: "Read 20–30 pages of a meaningful book", difficult: "Read just 10 pages — even if busy or tired", completions: {} },
+    { id: "r_2027_learn", title: "Learn Something Useful (30 min)", category: "Career & Purpose", frequency: "Daily", full: "30+ minutes of focused upskilling & practical application", difficult: "15 minutes of useful learning or review", completions: {} },
+    { id: "r_2027_finance", title: "Weekly Financial Check-In", category: "Wealth", frequency: "Weekly", full: "Review spending, savings, investments & daily finance calmly", difficult: "Open accounts for a calm 5-minute balance check", completions: {} },
+    { id: "r_2027_scroll", title: "Less Phone Scrolling & Intentional Usage", category: "Becoming Her", frequency: "Daily", full: "Screen-free morning & night; zero mindless scrolling", difficult: "Pause 10 seconds and choose intentionally before unlocking", completions: {} },
+    { id: "r_2027_promise", title: "Keep Promises to Myself", category: "Becoming Her", frequency: "Daily", full: "Follow through on every commitment I made to myself today", difficult: "Keep one small promise cleanly to protect self-trust", completions: {} }
+  ];
+  rituals2027.forEach(r => addUnique(state.rituals, r));
+
+  // C. 10 Core 2027 Goals
+  const goals2027 = [
+    { id: "g_2027_career_dir", year, title: "Discover a Professional Direction Worth Pursuing", category: "Career & Purpose", priority: "Essential", desc: "Clarify which field, role, or venture genuinely excites and sustains me.", img: PHOTOS.careerDesk, targetDate: "2027-06-30", status: "In progress", progress: 0, archived: false, notes: "Explore actively through real projects rather than just collecting information.", milestones: [{ id: "g27_cd1", text: "Shortlist 3 compelling roles or fields", done: false }, { id: "g27_cd2", text: "Test each with a small practical project", done: false }, { id: "g27_cd3", text: "Choose one clear focus for the rest of 2027", done: false }] },
+    { id: "g_2027_employment", year, title: "Get a Strong Employment Opportunity", category: "Career & Purpose", priority: "Essential", desc: "Build practical skills, portfolio proof, and land a fulfilling opportunity.", img: PHOTOS.careerLaptop, targetDate: "2027-09-30", status: "In progress", progress: 0, archived: false, notes: "Act before feeling 100% ready.", milestones: [{ id: "g27_em1", text: "Build crisp portfolio / proof of work", done: false }, { id: "g27_em2", text: "Refine communication, articulation & interview confidence", done: false }, { id: "g27_em3", text: "Apply & network consistently each week", done: false }] },
+    { id: "g_2027_income", year, title: "Establish an Independent Source of Income", category: "Wealth", priority: "Essential", desc: "Create financial autonomy through work and income that belongs to me.", img: PHOTOS.wealthArch, targetDate: "2027-12-31", status: "Not started", progress: 0, archived: false, notes: "Even a small first independent income stream builds huge confidence.", milestones: [{ id: "g27_in1", text: "Identify 1 monetizable skill or offer", done: false }, { id: "g27_in2", text: "Earn my first independent payout", done: false }, { id: "g27_in3", text: "Build steady monthly rhythm", done: false }] },
+    { id: "g_2027_business", year, title: "Start a Business Idea", category: "Career & Purpose", priority: "Aspirational", desc: "Move from thinking and researching to testing one real business idea.", img: PHOTOS.planningDesk, targetDate: "2027-12-31", status: "Not started", progress: 0, archived: false, notes: "Practice instead of endless preparation.", milestones: [{ id: "g27_bu1", text: "Validate one real problem worth solving", done: false }, { id: "g27_bu2", text: "Launch a tiny first version (MVP)", done: false }] },
+    { id: "g_2027_savings", year, title: "Build Meaningful Savings & Investments", category: "Wealth", priority: "Essential", desc: "Develop investing habits, asset allocation clarity, and disciplined savings.", img: PHOTOS.wealthArch, targetDate: "2027-12-31", status: "In progress", progress: 0, archived: false, notes: "Track weekly via Financial Check-In.", milestones: [{ id: "g27_sv1", text: "Automate monthly savings habit", done: false }, { id: "g27_sv2", text: "Learn investing, planning & asset allocation basics", done: false }] },
+    { id: "g_2027_confidence", year, title: "Become More Confident & Independent", category: "Becoming Her", priority: "Essential", desc: "Trust my judgement, keep promises to myself, and stop seeking external validation.", img: PHOTOS.morningHero, targetDate: "2027-12-31", status: "In progress", progress: 0, archived: false, notes: "Confidence comes from kept promises and action.", milestones: [{ id: "g27_cf1", text: "Practice communication, articulation & negotiation", done: false }, { id: "g27_cf2", text: "Make decisions calmly without overthinking", done: false }] },
+    { id: "g_2027_health", year, title: "Build a Healthier, Fitter, Stronger Lifestyle", category: "Health & Vitality", priority: "Essential", desc: "Consistent sleep, nourishing food, and 3+ intentional movement sessions every week.", img: PHOTOS.wellnessPilates, targetDate: "2027-12-31", status: "In progress", progress: 0, archived: false, notes: "Focus on strength, stamina, nutrition, and peace.", milestones: [{ id: "g27_hl1", text: "Lock in consistent sleep & wake-up routine", done: false }, { id: "g27_hl2", text: "Sustain 3+ weekly movement sessions", done: false }] },
+    { id: "g_2027_peace", year, title: "Protect My Peace & Cut Distractions", category: "Becoming Her", priority: "Essential", desc: "Reduce mindless scrolling, screen time, emotional reactivity, and over-empathy.", img: PHOTOS.morningJournal, targetDate: "2027-12-31", status: "In progress", progress: 0, archived: false, notes: "Choose calm boundaries and intentional screen habits.", milestones: [{ id: "g27_pc1", text: "Cut mindless brain-rot scrolling daily", done: false }, { id: "g27_pc2", text: "Protect emotional steadiness & boundaries", done: false }] },
+    { id: "g_2027_hobbies", year, title: "Try New Hobbies & Creative Experiences", category: "Art of Living", priority: "Aspirational", desc: "Explore photography, filmmaking, design, writing, storytelling, and maybe piano.", img: PHOTOS.homeJars, targetDate: "2027-12-31", status: "Not started", progress: 0, archived: false, notes: "Create new experiences and memories purely for joy and craft.", milestones: [{ id: "g27_hb1", text: "Try 2 new creative hobbies this year", done: false }, { id: "g27_hb2", text: "Explore learning a musical instrument (maybe piano)", done: false }] },
+    { id: "g_2027_skills", year, title: "Build Skills I Can Actually Use", category: "Career & Purpose", priority: "Essential", desc: "Develop personal, professional, financial, and creative skills through practice.", img: PHOTOS.morningBooks, targetDate: "2027-12-31", status: "In progress", progress: 0, archived: false, notes: "Apply every new concept right away.", milestones: [{ id: "g27_sk1", text: "Personal: Communication, articulation, confidence, negotiation", done: false }, { id: "g27_sk2", text: "Professional: Business dev, entrepreneurship, data analytics, digital & AI literacy", done: false }, { id: "g27_sk3", text: "Financial: Investing, planning, asset allocation, money management, trading, daily finance", done: false }, { id: "g27_sk4", text: "Creative: Photo, cinema, content, storytelling, design, writing, editing, piano", done: false }] }
+  ];
+  goals2027.forEach(g => unshiftUnique(state.goals, g));
+
+  // D. Personal Skills + Emotional/Digital Boundaries in Becoming Her
+  const becoming2027 = [
+    { id: "b_ps_comm", group: "Communication Skills", title: "Communication", note: "Personal skill for 2027 — listen deeply and speak with clarity.", done: false },
+    { id: "b_ps_art", group: "Communication Skills", title: "Articulation", note: "Express ideas concisely and gracefully without over-explaining.", done: false },
+    { id: "b_ps_conf", group: "Confidence Exercises", title: "Confidence", note: "Build unshakeable self-trust by keeping promises to myself.", done: false },
+    { id: "b_ps_neg", group: "Communication Skills", title: "Negotiation", note: "Advocate calmly and firmly for my value, time, and boundaries.", done: false },
+    { id: "b_red_scroll", group: "Organisation & Discipline", title: "Reduce mindless brain-rot scrolling, screen time & distractions", note: "Replace passive scrolling with reading, learning, or stillness.", done: false },
+    { id: "b_red_emo", group: "Emotional Independence", title: "Reduce getting too emotional & overly empathetic", note: "Stay warm yet grounded; protect my own peace first.", done: false }
+  ];
+  becoming2027.forEach(b => addUnique(state.becomingItems, b));
+
+  // E. Professional Skills in Career & Purpose
+  const proSkills = [
+    { id: "c_sk_bizdev", kind: "Skill", title: "Business Development", status: "Learning", curiosity: 4, nextStep: "Study outreach, partnerships & value creation basics.", note: "Professional skill for 2027." },
+    { id: "c_sk_ent", kind: "Skill", title: "Entrepreneurship", status: "Learning", curiosity: 5, nextStep: "Turn one business idea into a small real-world test.", note: "Professional skill for 2027." },
+    { id: "c_sk_data", kind: "Skill", title: "Data Analytics", status: "Learning", curiosity: 5, nextStep: "Practice structured analysis on one real dataset.", note: "Professional skill for 2027 — pairs powerfully with Analytical Mind." },
+    { id: "c_sk_dig", kind: "Skill", title: "Digital Skills", status: "Learning", curiosity: 4, nextStep: "Strengthen core modern digital workflows & tools.", note: "Professional skill for 2027." },
+    { id: "c_sk_ai", kind: "Skill", title: "AI Literacy", status: "Learning", curiosity: 5, nextStep: "Use AI daily to accelerate research, writing & creation.", note: "Professional skill for 2027." }
+  ];
+  proSkills.forEach(c => addUnique(state.careerLab, c));
+
+  // F. Creative Skills in Beauty, Creativity & Joy (Art of Living)
+  const creativeSkills = [
+    { id: "l_cr_photo", group: "Creative Hobbies", title: "Photography", status: "Want to Try", note: "Creative skill for 2027 — notice light, composition & beauty." },
+    { id: "l_cr_cine", group: "Creative Hobbies", title: "Cinematography", status: "Want to Try", note: "Capture scenes, movement & mood with intention." },
+    { id: "l_cr_content", group: "Creative Hobbies", title: "Content Creation", status: "Want to Try", note: "Turn curiosity and real lessons into creative output." },
+    { id: "l_cr_story", group: "Creative Hobbies", title: "Storytelling", status: "Want to Try", note: "Shape ideas and experiences into compelling narratives." },
+    { id: "l_cr_design", group: "Creative Hobbies", title: "Design", status: "Want to Try", note: "Sharpen taste, layout, visual hierarchy & aesthetics." },
+    { id: "l_cr_write", group: "Creative Hobbies", title: "Article Writing", status: "Want to Try", note: "Write clearly to think clearly — publish or keep privately." },
+    { id: "l_cr_edit", group: "Creative Hobbies", title: "Video Editing", status: "Want to Try", note: "Learn pacing, rhythm, color & storytelling in post." },
+    { id: "l_cr_piano", group: "Creative Hobbies", title: "Musical Instrument — Maybe Piano", status: "Want to Try", note: "Joyful analog hobby for calm, patience & creativity." }
+  ];
+  creativeSkills.forEach(l => addUnique(state.livingItems, l));
+
+  // G. 4 Core 2027 Vision Board Outcomes
+  const visions2027 = [
+    { id: "v_2027_dir", type: "quote", year, category: "Career & Purpose", title: "A Clearer Professional Direction", caption: "2027 Outcome", quote: "A clearer professional direction worth pursuing.", tone: "dark", achieved: false },
+    { id: "v_2027_health", type: "quote", year, category: "Health & Vitality", title: "Improved Strength & Wellbeing", caption: "2027 Outcome", quote: "Improved strength, energy, sleep, and calm wellbeing.", tone: "sage", achieved: false },
+    { id: "v_2027_mem", type: "quote", year, category: "Travel", title: "New Experiences & Memories", caption: "2027 Outcome", quote: "New hobbies, creative experiences, and unforgettable memories.", tone: "rose", achieved: false },
+    { id: "v_2027_skills", type: "quote", year, category: "Becoming Her", title: "Skills I Can Actually Use", caption: "2027 Outcome", quote: "Skills that I can actually use — practiced, never just collected.", tone: "plum", achieved: false }
+  ];
+  visions2027.forEach(v => addUnique(state.visionItems, v));
+}
+
 function createInitialState() {
   const today = todayISO();
   return {
@@ -3559,6 +3660,32 @@ function renderBecomingTab() {
       </div>
     </div>
 
+    ${state.focus2027 ? `
+      <div class="grid-2" style="margin-bottom:32px;">
+        <div class="card card-sage">
+          <span class="eyebrow eyebrow-forest">2027 Focus Areas</span>
+          <h3 style="font-size:26px;font-style:italic;margin:6px 0 12px;">Where My Energy Goes</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+            ${state.focus2027.focus.map(f => `<span class="tag tag-forest">${esc(f)}</span>`).join("")}
+          </div>
+          <span class="eyebrow eyebrow-rose" style="font-size:9px;">Intentionally Reducing</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            ${state.focus2027.reduce.map(r => `<span class="tag tag-rose">${esc(r)}</span>`).join("")}
+          </div>
+        </div>
+        <div class="card card-dark">
+          <span class="eyebrow eyebrow-light">2027 Mindset Shifts</span>
+          <h3 style="font-size:26px;font-style:italic;margin:6px 0 12px;">What I Am Stopping</h3>
+          ${state.focus2027.stopDoing.map(st => `
+            <label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(204,169,116,0.16);cursor:pointer;font-size:13.5px;color:${st.done?'rgba(250,247,242,0.48)':'var(--ivory)'};${st.done?'text-decoration:line-through;':''}">
+              <input type="checkbox" ${st.done?'checked':''} onchange="toggleStopDoing('${st.id}')" style="margin-top:3px;accent-color:var(--gold-light);width:15px;height:15px;cursor:pointer;" />
+              <span>${esc(st.text)}</span>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
+
     <div class="grid-2">
       ${groups.map(g => {
         const items = state.becomingItems.filter(x => x.group === g);
@@ -3586,6 +3713,14 @@ function renderBecomingTab() {
       }).join("")}
     </div>
   `;
+}
+function toggleStopDoing(id) {
+  const it = state.focus2027 && state.focus2027.stopDoing.find(x => x.id === id);
+  if (it) { it.done = !it.done; persist(); renderApp(); }
+}
+function toggleFinancialSkill(id) {
+  const it = state.focus2027 && state.focus2027.financialSkills.find(x => x.id === id);
+  if (it) { it.done = !it.done; persist(); renderApp(); }
 }
 function toggleBecomingDone(id) {
   const it = state.becomingItems.find(x => x.id === id);
@@ -4082,6 +4217,21 @@ function renderWealthTab() {
         `).join("")}
       </div>
     </div>
+
+    ${state.focus2027 && Array.isArray(state.focus2027.financialSkills) ? `
+      <div class="card" style="margin-top:26px;">
+        <span class="eyebrow eyebrow-gold">2027 Skill Pillar</span>
+        <h3 style="font-size:26px;font-style:italic;margin:6px 0 14px;">Financial Skills to Build</h3>
+        <div class="grid-3">
+          ${state.focus2027.financialSkills.map(fs => `
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);background:${fs.done?'var(--sage-wash)':'var(--ivory)'};cursor:pointer;font-size:14px;">
+              <input type="checkbox" ${fs.done?'checked':''} onchange="toggleFinancialSkill('${fs.id}')" style="accent-color:var(--forest);width:15px;height:15px;" />
+              <span style="${fs.done?'text-decoration:line-through;color:var(--muted);':''}">${esc(fs.name)}</span>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
   `;
 }
 function openWealthCoreModal() {
@@ -5499,6 +5649,7 @@ function normalizeState() {
   if (!Array.isArray(state.customMilestones)) state.customMilestones = [];
   if (!state.customImages) state.customImages = {};
   ensureAnalyticalMindSeeded();
+  ensure2027MasterPlanSeeded();
   if (state.wealth && typeof state.wealth.note === "string" && state.wealth.note.includes("sample placeholders")) {
     state.wealth.note = "";
   }
@@ -5530,6 +5681,7 @@ async function boot() {
   } else {
     state = createInitialState();
     ensureAnalyticalMindSeeded();
+    ensure2027MasterPlanSeeded();
     await DB.saveState(state);
   }
   const hash = (window.location.hash || "#home").slice(1);
