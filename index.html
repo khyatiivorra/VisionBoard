@@ -2929,13 +2929,13 @@ function renderApp() {
     default: html = renderHome();
   }
   app.innerHTML = `<div class="view-fade">${html}</div>`;
+  const footer = document.querySelector(".site-footer");
+  if (footer) footer.style.display = currentView === "home" ? "none" : "";
   hydrateMediaImages();
 }
 
 function renderHome() {
   const ch = getActiveChapter();
-  const fw = getCurrentFramework();
-  const mode = state.profile.dayMode === "difficult" ? "difficult" : "full";
   const achievedCount = state.visionItems.filter(v => v.achieved).length;
 
   return `
@@ -2968,53 +2968,6 @@ function renderHome() {
               <span style="color:var(--gold);">•</span>
               <span class="serif-italic" style="font-size:16px;color:var(--chocolate);">${achievedCount} ${achievedCount === 1 ? "vision" : "visions"} fulfilled</span>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DARK CHOCOLATE MANIFESTO CONTRAST BAND -->
-    <section class="manifesto-band">
-      <div class="container-narrow">
-        <span class="eyebrow eyebrow-light">My Personal Philosophy</span>
-        <blockquote>“I am building a life where I have the freedom to choose, the confidence to lead, the courage to explore and the means to enjoy the world around me.”</blockquote>
-        <div class="ornament ornament-light"><span class="ornament-dot"></span></div>
-        <p style="font-size:12px;letter-spacing:0.26em;text-transform:uppercase;color:rgba(250,247,242,0.62);margin:0;">${esc(ch.motto)}</p>
-      </div>
-    </section>
-
-    <!-- GENTLE PLANNING FRAMEWORK STRIP -->
-    <section class="framework-section">
-      <div class="container">
-        <div style="text-align:center;max-width:700px;margin:0 auto;">
-          <span class="eyebrow eyebrow-sage">A Realistic Self-Development System</span>
-          <h2 style="font-size:clamp(2.2rem,4vw,3.3rem);font-style:italic;margin:12px 0 10px;">Consistency Without Rigidity</h2>
-          <p style="color:var(--muted);">One meaningful monthly objective, three weekly priorities, and one gentle daily minimum — adaptable to your energy today.</p>
-          <div class="mode-selector" role="tablist" aria-label="Today's Energy Mode">
-            <button class="mode-btn ${mode==='full'?'active':''}" onclick="setDayMode('full')">Energetic Day</button>
-            <button class="mode-btn ${mode==='difficult'?'active':''}" onclick="setDayMode('difficult')">Difficult Day</button>
-          </div>
-        </div>
-
-        <div class="framework-grid">
-          <div class="card">
-            <span class="eyebrow eyebrow-gold">One Monthly Objective</span>
-            <p class="serif-italic" style="font-size:21px;color:var(--chocolate);margin:14px 0 16px;line-height:1.45;">${esc(fw.monthlyObjective)}</p>
-            <button class="btn-link" onclick="openFrameworkModal()">Edit Focus</button>
-          </div>
-          <div class="card card-sage">
-            <span class="eyebrow eyebrow-forest">Three Weekly Priorities</span>
-            <ul style="list-style:none;padding:0;margin:14px 0 16px;">
-              ${fw.weeklyPriorities.map((p,i) => `<li style="padding:5px 0;border-bottom:1px solid rgba(26,58,44,0.1);font-size:14px;"><span style="color:var(--gold);margin-right:8px;">0${i+1}</span>${esc(p)}</li>`).join("")}
-            </ul>
-            <button class="btn-link" onclick="openFrameworkModal()">Refine Week</button>
-          </div>
-          <div class="card card-rose">
-            <span class="eyebrow eyebrow-plum">${mode==='difficult'?'Today · Soft Minimum':'Today · Energetic Intention'}</span>
-            <p class="serif-italic" style="font-size:21px;color:var(--chocolate);margin:14px 0 16px;line-height:1.45;">
-              ${mode==='difficult' ? esc(fw.dailyMinimum) : "Honor the full morning routine, focused work block, mindful movement, and calm evening reflection."}
-            </p>
-            <button class="btn-link" onclick="navigate('rituals')">Open My Rituals →</button>
           </div>
         </div>
       </div>
