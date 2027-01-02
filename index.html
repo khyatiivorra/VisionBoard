@@ -645,7 +645,7 @@
   .cloud-chip.syncing { border-color: var(--gold); color: #8A6A38; background: #FAF3E6; }
   .cloud-chip.offline { border-color: var(--rose); color: var(--plum); background: var(--rose-wash); }
   .cloud-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-  @media (max-width: 640px) { .cloud-chip-label { display: none; } .cloud-chip { padding: 6px 9px; } }
+  @media (max-width: 640px) { .cloud-chip { display: none; } }
 
   .year-menu {
     position: absolute;
@@ -1580,7 +1580,7 @@
       <div class="header-actions">
         <button id="cloud-chip" class="cloud-chip" onclick="openCloudModal()" title="Cloud Sync &amp; Account">
           <span class="cloud-dot"></span>
-          <span class="cloud-chip-label" id="cloud-chip-label">Cloud Sign In</span>
+          <span class="cloud-chip-label" id="cloud-chip-label">Sign Up / In</span>
         </button>
         <div style="position:relative;">
           <button id="year-chip" class="year-chip" onclick="toggleYearMenu(event)" title="Switch Life Chapter Year">
@@ -1617,7 +1617,7 @@
       <button class="mobile-nav-link" data-nav="journal" onclick="navigate('journal');toggleMobileDrawer(false)">My Journal</button>
       <button class="mobile-nav-link" data-nav="progress" onclick="navigate('progress');toggleMobileDrawer(false)">Progress</button>
       <div style="margin-top:auto;padding-top:28px;">
-        <button id="mobile-cloud-btn" class="btn btn-solid btn-sm" style="width:100%;margin-bottom:10px;" onclick="toggleMobileDrawer(false);openCloudModal();">Cloud Sign In &amp; Sync</button>
+        <button id="mobile-cloud-btn" class="btn btn-solid btn-sm" style="width:100%;margin-bottom:10px;" onclick="toggleMobileDrawer(false);openCloudModal();">Sign Up / In</button>
         <button class="btn btn-gold btn-sm" style="width:100%;" onclick="toggleMobileDrawer(false);openSettingsModal();">Settings &amp; Backup</button>
       </div>
     </div>
@@ -2072,8 +2072,8 @@ const Cloud = {
     if (!chip || !lbl) return;
     chip.className = "cloud-chip";
     if (!this.user) {
-      lbl.textContent = "Cloud Sign In";
-      if (mob) mob.textContent = "Cloud Sign In & Sync";
+      lbl.textContent = "Sign Up / In";
+      if (mob) mob.textContent = "Sign Up / In";
     } else if (this.status === "syncing") {
       chip.classList.add("syncing");
       lbl.textContent = "Syncing…";
