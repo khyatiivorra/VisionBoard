@@ -1259,6 +1259,59 @@
   .cal-day.today { box-shadow: inset 0 0 0 1.5px var(--gold); }
   .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--forest); margin-top: 2px; }
 
+  /* Analytical Mind 30-Day Roadmap */
+  .am-day-card {
+    background: #FFFDF9;
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .am-day-card.am-complete { background: var(--sage-wash); border-color: rgba(26,58,44,0.32); }
+  .am-day-card.am-min { background: var(--rose-wash); border-color: rgba(183,135,136,0.38); }
+  .am-day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .am-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    align-items: center;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+  }
+  .am-check-row label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+  .am-check-row input[type="checkbox"] { accent-color: var(--forest); width: 15px; height: 15px; cursor: pointer; }
+  .am-hours-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 10px 0 8px;
+  }
+  .am-hour-input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--gold-hair);
+    padding: 4px 2px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .am-hour-input:focus { outline: none; border-bottom-color: var(--forest); }
+  .am-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 720px) {
+    .am-hours-row, .am-ref-grid { grid-template-columns: 1fr; }
+  }
+
   /* Editorial grid helpers */
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -2370,6 +2423,165 @@ async function manualCloudPull() {
    PART 2 — REALISTIC, INSPIRING 2027 INITIAL SAMPLE DATA
    (Every single entry is editable, deletable, or archivable!)
    ===================================================================== */
+function createAnalyticalMindData() {
+  const days = [];
+  for (let d = 1; d <= 30; d++) {
+    const week = d <= 7 ? 1 : d <= 14 ? 2 : d <= 21 ? 3 : 4;
+    days.push({
+      day: d,
+      week,
+      morningDone: false,
+      afternoonDone: false,
+      minDone: false,
+      hrsDrills: "",
+      hrsReading: "",
+      hrsApp: "",
+      note: ""
+    });
+  }
+  return {
+    corePrinciple: "The goal of this month is not to 'become smart,' but to make the act of questioning, breaking things down, and seeking evidence as automatic as breathing.",
+    startDate: todayISO(),
+    weeks: [
+      {
+        num: 1,
+        title: "Foundations — Awareness & Deconstruction",
+        goal: "Stop accepting information at face value. Train your brain to notice when it is being lazy or manipulated.",
+        morningTitle: "Fact vs. Assumption Drill (~60 min)",
+        morningDesc: "Take one social media post, or a statement someone made. Write down: What is a fact here? What is an assumption? What information is missing? Builds the foundational habit of separating evidence from interpretation.",
+        afternoonTitle: "The \"5 Questions\" Habit (~60 min)",
+        afternoonDesc: "For any claim you encounter, ask: Who said this? What is the evidence? What are they trying to sell me? What is the counter-argument? What would change my mind?",
+        resource: "Take the Watson-Glaser practice test — explicitly trains distinguishing inferences, assumptions, and deductions.",
+        resourceDone: false
+      },
+      {
+        num: 2,
+        title: "Logic & Argument — Spotting the Machinery",
+        goal: "Learn to see the structure beneath an argument. Recognize when reasoning is sound and when it is flawed.",
+        morningTitle: "Logic Puzzles (~90 min)",
+        morningDesc: "Practice syllogisms, conditional reasoning, and Wason selection tasks. Pure logic drills that force your brain to follow rules precisely (MindForge 'Logic Drills' generates these daily).",
+        afternoonTitle: "Fallacy Spotting (~90 min)",
+        afternoonDesc: "Read an opinion piece or debate thread and name logical fallacies: ad hominem, straw man, false dilemma, slippery slope. The goal is to name the flaw, not just disagree with the conclusion.",
+        resource: "Take the free Critical Thinking quizzes on ProProfs (analytical skills and fallacy identification).",
+        resourceDone: false
+      },
+      {
+        num: 3,
+        title: "Bias & Calibration — Auditing Your Own Mind",
+        goal: "Turn the analytical lens inward. Learn that your own brain is the most biased instrument in the room.",
+        morningTitle: "Bias Audit Journal (~60 min)",
+        morningDesc: "Pick one recent decision or opinion. Walk through: Confirmation bias (did I only seek supporting evidence?), Anchoring (influenced by the first number?), Availability (overweighting a vivid example?).",
+        afternoonTitle: "Steelmanning (~90 min)",
+        afternoonDesc: "Take a position you strongly disagree with. Write the strongest possible case for it, as if you were its lawyer. The ultimate exercise in intellectual empathy and analytical rigor.",
+        resource: "Take the Harvard Implicit Association Test (IAT) and Cognitive Bias Labs tests for confirmation bias and anchoring.",
+        resourceDone: false
+      },
+      {
+        num: 4,
+        title: "Synthesis — Analytical Thinking in Real Time",
+        goal: "Stop 'doing exercises' and start being analytical in the flow of daily life.",
+        morningTitle: "Real-Life Analysis (~90 min)",
+        morningDesc: "Pick a genuine problem from your life (e.g., 'Should I become a data analyst or start a business?'). Apply: Define the question → Gather data → Consider alternatives → Make a decision → Reflect on the outcome.",
+        afternoonTitle: "\"Explain It to a 5-Year-Old\" (~90 min)",
+        afternoonDesc: "Take a complex idea you learned this month. Explain it in simple, concrete terms. If you can't, you don't understand it yet.",
+        resource: "Use a structured 30-day critical thinking journal (like the free 30-Day Clear Thinking Practice) to organize daily reflections.",
+        resourceDone: false
+      }
+    ],
+    toolkit: [
+      { id: "tk1", name: "MindForge (browser app)", trains: "Logic, decision-making, systems thinking", why: "A structured 90-minute daily 'cognitive gym' with zero domain focus", status: "Not Started", notes: "" },
+      { id: "tk2", name: "Watson-Glaser Practice Test", trains: "Inferences, assumptions, deductions", why: "The gold standard for pure analytical reasoning assessment", status: "Not Started", notes: "" },
+      { id: "tk3", name: "ProProfs Critical Thinking Quizzes", trains: "Analytical skills, fallacy identification", why: "Quick, free quizzes that give instant feedback", status: "Not Started", notes: "" },
+      { id: "tk4", name: "Harvard IAT", trains: "Unconscious bias awareness", why: "Reveals the hidden shortcuts your brain takes", status: "Not Started", notes: "" },
+      { id: "tk5", name: "FreeAcademy 30-Day Plan", trains: "Daily critical thinking habits", why: "A structured, day-by-day journaling routine", status: "Not Started", notes: "" },
+      { id: "tk6", name: "Abstract Reasoning Tests", trains: "Pattern recognition, rule-finding", why: "Trains your brain to see structure in chaos", status: "Not Started", notes: "" }
+    ],
+    days,
+    drillLogs: [],
+    finalNote: "I mentioned having \"no analytical sense\". This month is not about proving myself wrong; it's about practicing a skill I haven't been taught yet. There will be days when the puzzles feel impossible and the biases are uncomfortable to face. That discomfort is not a sign of failure—it is the exact feeling of a muscle growing. Consistency matters far more than intensity. Do something every day, even if it's just for 15 minutes, and by the end of the month, the \"analytical voice\" in my head will start to become the default one."
+  };
+}
+
+function ensureAnalyticalMindSeeded() {
+  if (!state) return;
+  if (!state.analyticalMind || !Array.isArray(state.analyticalMind.days)) {
+    state.analyticalMind = createAnalyticalMindData();
+  }
+  const year = state.profile.activeYear || "2027";
+  // Cross-track in Vision Board (once)
+  if (!state.visionItems.some(v => v.id === "v_analytical_mind")) {
+    state.visionItems.unshift({
+      id: "v_analytical_mind",
+      type: "quote",
+      year,
+      category: "Becoming Her",
+      title: "Growing an Analytical Mind",
+      caption: "30-day roadmap: question, break things down, and seek evidence.",
+      quote: "Treat your brain like a muscle — make questioning, breaking things down, and seeking evidence as automatic as breathing.",
+      tone: "sage",
+      achieved: false
+    });
+  }
+  // Cross-track in My Goals (once)
+  if (!state.goals.some(g => g.id === "g_analytical_mind")) {
+    state.goals.unshift({
+      id: "g_analytical_mind",
+      year,
+      title: "30-Day Analytical Mind Transformation",
+      category: "Becoming Her",
+      priority: "Essential",
+      desc: "Treat my brain like a muscle: make questioning, breaking things down, and seeking evidence automatic.",
+      img: PHOTOS.morningBooks,
+      targetDate: `${year}-02-01`,
+      status: "In progress",
+      progress: 0,
+      archived: false,
+      notes: "Do something every day — even if it is just 15 minutes. Full tracker lives in My Growth → Analytical Mind.",
+      milestones: [
+        { id: "am_m1", text: "Week 1: Foundations — Fact vs. Assumption, 5 Questions & Watson-Glaser test", done: false },
+        { id: "am_m2", text: "Week 2: Logic & Argument — Logic puzzles, Fallacy spotting & ProProfs quizzes", done: false },
+        { id: "am_m3", text: "Week 3: Bias & Calibration — Bias audit journal, Steelmanning & Harvard IAT", done: false },
+        { id: "am_m4", text: "Week 4: Synthesis — Real-life analysis & Explain It to a 5-Year-Old", done: false },
+        { id: "am_m5", text: "Complete all 6 Free Toolkit resources", done: false }
+      ]
+    });
+  }
+  // Cross-track in Career & Purpose (once)
+  if (!state.careerLab.some(c => c.id === "c_analytical_mind")) {
+    state.careerLab.unshift({
+      id: "c_analytical_mind",
+      kind: "Skill",
+      title: "Analytical & Critical Thinking (30-Day Roadmap)",
+      status: "Learning",
+      curiosity: 5,
+      nextStep: "Begin Week 1 Day 1: Fact vs. Assumption drill & 5 Questions habit.",
+      note: "Core meta-skill across data analysis, strategy, entrepreneurship, and everyday decision-making. Full 30-day tracker in My Growth → Analytical Mind."
+    });
+  }
+  // Cross-track in My Rituals (once)
+  if (!state.rituals.some(r => r.id === "r_analytical_mind")) {
+    state.rituals.unshift({
+      id: "r_analytical_mind",
+      title: "Analytical Mind Practice",
+      category: "Becoming Her",
+      frequency: "Daily",
+      full: "Active Drills (2–3 hrs) + Reading & Reflection (2–3 hrs) + Real-World Application (2–3 hrs)",
+      difficult: "15-min minimum: one Fact vs. Assumption or 5 Questions check",
+      completions: {}
+    });
+  }
+  // Cross-track in Becoming Her (once)
+  if (!state.becomingItems.some(b => b.id === "b_analytical_mind")) {
+    state.becomingItems.unshift({
+      id: "b_analytical_mind",
+      group: "Reading & Learning",
+      title: "Grow an analytical mind — question, deconstruct & seek evidence daily",
+      note: "Consistency matters far more than intensity — even 15 minutes counts.",
+      done: false
+    });
+  }
+}
+
 function createInitialState() {
   const today = todayISO();
   return {
@@ -2620,6 +2832,7 @@ function createInitialState() {
 let state = null;
 let currentView = "home";
 let currentGrowthTab = "becoming";
+let analyticalWeekTab = 1; // 1..4 or 0 for All 30 Days
 let currentJournalTab = "entries";
 let visionFilterCat = "All";
 let visionFilterStatus = "All";
@@ -3299,6 +3512,7 @@ function renderGrowth() {
     case "wealth": body = renderWealthTab(); break;
     case "travel": body = renderTravelTab(); break;
     case "living": body = renderLivingTab(); break;
+    case "analytical": body = renderAnalyticalTab(); break;
     default: body = renderBecomingTab();
   }
   return `
@@ -3314,6 +3528,7 @@ function renderGrowth() {
         <button class="tab-btn ${currentGrowthTab==='wealth'?'active':''}" onclick="currentGrowthTab='wealth';renderApp();">Wealth</button>
         <button class="tab-btn ${currentGrowthTab==='travel'?'active':''}" onclick="currentGrowthTab='travel';renderApp();">Experiences &amp; Travel</button>
         <button class="tab-btn ${currentGrowthTab==='living'?'active':''}" onclick="currentGrowthTab='living';renderApp();">Beauty &amp; Joy</button>
+        <button class="tab-btn ${currentGrowthTab==='analytical'?'active':''}" onclick="currentGrowthTab='analytical';renderApp();">Analytical Mind</button>
       </div>
       ${body}
     </div>
@@ -4157,6 +4372,311 @@ function saveLiving(e, id) {
 }
 function deleteLiving(id) { state.livingItems = state.livingItems.filter(x => x.id !== id); persist(); renderApp(); }
 
+/* G. GROWING AN ANALYTICAL MIND — COMPLETE 30-DAY ROADMAP & TRACKER */
+function renderAnalyticalTab() {
+  ensureAnalyticalMindSeeded();
+  const am = state.analyticalMind;
+  const completedDays = am.days.filter(d => (d.morningDone && d.afternoonDone) || d.minDone).length;
+  const pctDays = Math.round((completedDays / 30) * 100);
+  const totalDrills = am.days.reduce((s,d) => s + (d.morningDone?1:0) + (d.afternoonDone?1:0), 0);
+  const totalHrs = am.days.reduce((s,d) => s + (Number(d.hrsDrills)||0) + (Number(d.hrsReading)||0) + (Number(d.hrsApp)||0), 0);
+  const tkDone = am.toolkit.filter(t => t.status === "Completed").length;
+  const currentWeekObj = am.weeks.find(w => w.num === analyticalWeekTab) || am.weeks[0];
+  const visibleDays = analyticalWeekTab === 0 ? am.days : am.days.filter(d => d.week === analyticalWeekTab);
+
+  return `
+    <div class="card card-dark" style="margin-bottom:28px;">
+      <span class="eyebrow eyebrow-light">30-Day Cognitive Transformation · Vision · Goal · Upskilling</span>
+      <h3 style="font-size:clamp(2rem,4vw,3rem);font-style:italic;margin:10px 0 12px;">Growing an Analytical Mind</h3>
+      <p class="serif-italic" style="font-size:20px;color:rgba(250,247,242,0.88);max-width:780px;margin:0 0 16px;">“Treat your brain like a muscle — ${esc(am.corePrinciple)}”</p>
+      <div class="progress-track" style="background:rgba(250,247,242,0.16);max-width:520px;"><div class="progress-fill progress-fill-gold" style="width:${pctDays}%"></div></div>
+      <div style="font-size:11.5px;color:var(--gold-light);letter-spacing:0.16em;text-transform:uppercase;margin-top:8px;">${completedDays} / 30 days honoured (${pctDays}%)</div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-box"><div class="kpi-lbl">Days Completed</div><div class="kpi-val">${completedDays}/30</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Drills Checked</div><div class="kpi-val" style="color:var(--gold);">${totalDrills}/60</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Hours Logged</div><div class="kpi-val">${totalHrs.toFixed(1)}h</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Toolkit Completed</div><div class="kpi-val" style="color:var(--plum);">${tkDone}/${am.toolkit.length}</div></div>
+    </div>
+
+    <!-- Daily 7-8 Hour Rotation Guide -->
+    <div class="card card-sage" style="margin-bottom:30px;">
+      <span class="eyebrow eyebrow-forest">How to Use Your 7–8 Hours Daily</span>
+      <h4 style="font-size:24px;font-style:italic;margin:6px 0 14px;">A Workout, Not a Lecture</h4>
+      <div class="grid-3">
+        <div class="callout-rule callout-rule-forest">
+          <strong style="font-family:var(--font-serif);font-size:19px;">Active Drills (2–3 hrs)</strong>
+          <p style="font-size:13px;color:var(--body);margin:4px 0 0;">Puzzles, quizzes, fallacy spotting — the mental “reps”.</p>
+        </div>
+        <div class="callout-rule">
+          <strong style="font-family:var(--font-serif);font-size:19px;">Reading &amp; Reflection (2–3 hrs)</strong>
+          <p style="font-size:13px;color:var(--body);margin:4px 0 0;">Read a short article on a mental model or bias, then write your reaction to it.</p>
+        </div>
+        <div class="callout-rule callout-rule-plum">
+          <strong style="font-family:var(--font-serif);font-size:19px;">Real-World Application (2–3 hrs)</strong>
+          <p style="font-size:13px;color:var(--body);margin:4px 0 0;">Apply the day’s concept to a conversation, decision, or news story.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week Selector -->
+    <div class="pill-filters" style="margin-bottom:24px;">
+      ${am.weeks.map(w => `<button class="pill ${analyticalWeekTab===w.num?'active':''}" onclick="analyticalWeekTab=${w.num};renderApp();">Week ${w.num}</button>`).join("")}
+      <button class="pill ${analyticalWeekTab===0?'active':''}" onclick="analyticalWeekTab=0;renderApp();">All 30 Days</button>
+    </div>
+
+    ${analyticalWeekTab !== 0 ? `
+      <div class="card" style="margin-bottom:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <span class="eyebrow eyebrow-gold">Week ${currentWeekObj.num} Roadmap</span>
+            <h3 style="font-size:30px;font-style:italic;margin:6px 0 6px;">${esc(currentWeekObj.title)}</h3>
+            <p style="font-size:14px;color:var(--body);margin:0;"><strong>Goal:</strong> ${esc(currentWeekObj.goal)}</p>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--forest);border:1px solid var(--border);padding:8px 14px;background:var(--sage-wash);">
+            <input type="checkbox" ${currentWeekObj.resourceDone?'checked':''} onchange="toggleAmWeekResource(${currentWeekObj.num})" style="accent-color:var(--forest);width:15px;height:15px;" />
+            <span>Week ${currentWeekObj.num} Resource Done</span>
+          </label>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div style="border:1px solid var(--border);padding:16px;background:var(--ivory);">
+            <span class="eyebrow eyebrow-forest" style="font-size:9px;">Morning Practice</span>
+            <div style="font-family:var(--font-serif);font-size:21px;margin:4px 0 6px;">${esc(currentWeekObj.morningTitle)}</div>
+            <p style="font-size:13px;color:var(--muted);margin:0;">${esc(currentWeekObj.morningDesc)}</p>
+          </div>
+          <div style="border:1px solid var(--border);padding:16px;background:var(--ivory);">
+            <span class="eyebrow eyebrow-plum" style="font-size:9px;">Afternoon Practice</span>
+            <div style="font-family:var(--font-serif);font-size:21px;margin:4px 0 6px;">${esc(currentWeekObj.afternoonTitle)}</div>
+            <p style="font-size:13px;color:var(--muted);margin:0;">${esc(currentWeekObj.afternoonDesc)}</p>
+          </div>
+        </div>
+        <div class="callout-rule">
+          <span class="eyebrow eyebrow-gold" style="font-size:9px;">Week ${currentWeekObj.num} Resource</span>
+          <p style="font-size:13.5px;margin:4px 0 0;">${esc(currentWeekObj.resource)}</p>
+        </div>
+      </div>
+    ` : ""}
+
+    <!-- 30-Day Interactive Tracker -->
+    <div style="margin-bottom:36px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <span class="eyebrow eyebrow-forest">${analyticalWeekTab===0?'All 30 Days Tracker':`Week ${analyticalWeekTab} Daily Check-Off`}</span>
+        <span style="font-size:12px;color:var(--muted);font-style:italic;">Every check and note saves automatically</span>
+      </div>
+      ${visibleDays.map(d => {
+        const wk = am.weeks.find(w => w.num === d.week);
+        const cls = d.morningDone && d.afternoonDone ? "am-complete" : d.minDone ? "am-min" : "";
+        return `
+          <div class="am-day-card ${cls}">
+            <div class="am-day-head">
+              <div>
+                <strong style="font-family:var(--font-serif);font-size:22px;color:var(--chocolate);">Day ${d.day}</strong>
+                <span class="tag" style="margin-left:8px;">Week ${d.week}</span>
+              </div>
+              <span style="font-size:11px;color:var(--muted);">${d.morningDone && d.afternoonDone ? "✓ Full Day Done" : d.minDone ? "☾ 15-min Minimum Honoured" : "Open"}</span>
+            </div>
+            <div class="am-check-row">
+              <label><input type="checkbox" ${d.morningDone?'checked':''} onchange="toggleAmDay(${d.day},'morningDone')" /> <span>Morning: ${esc(wk.morningTitle)}</span></label>
+              <label><input type="checkbox" ${d.afternoonDone?'checked':''} onchange="toggleAmDay(${d.day},'afternoonDone')" /> <span>Afternoon: ${esc(wk.afternoonTitle)}</span></label>
+              <label style="color:var(--plum);"><input type="checkbox" ${d.minDone?'checked':''} onchange="toggleAmDay(${d.day},'minDone')" /> <span>15-min Minimum</span></label>
+            </div>
+            <div class="am-hours-row">
+              <div><label style="font-size:9px;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted);">Active Drills (hrs)</label><input class="am-hour-input" type="number" step="0.25" min="0" value="${esc(d.hrsDrills)}" placeholder="2–3" onchange="updateAmDayField(${d.day},'hrsDrills',this.value)" /></div>
+              <div><label style="font-size:9px;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted);">Reading &amp; Reflection (hrs)</label><input class="am-hour-input" type="number" step="0.25" min="0" value="${esc(d.hrsReading)}" placeholder="2–3" onchange="updateAmDayField(${d.day},'hrsReading',this.value)" /></div>
+              <div><label style="font-size:9px;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted);">Real-World Application (hrs)</label><input class="am-hour-input" type="number" step="0.25" min="0" value="${esc(d.hrsApp)}" placeholder="2–3" onchange="updateAmDayField(${d.day},'hrsApp',this.value)" /></div>
+            </div>
+            <input class="am-hour-input" style="font-family:var(--font-serif);font-size:16px;padding:6px 2px;" value="${esc(d.note)}" placeholder="Day ${d.day} note / evidence / insight / puzzle takeaway..." onchange="updateAmDayField(${d.day},'note',this.value)" />
+          </div>
+        `;
+      }).join("")}
+    </div>
+
+    <!-- Free Toolkit Table -->
+    <div class="card" style="margin-bottom:32px;overflow-x:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <span class="eyebrow eyebrow-gold">No Domain Required</span>
+          <h3 style="font-size:28px;font-style:italic;margin-top:4px;">Your Free Toolkit</h3>
+        </div>
+        <button class="btn btn-sm" onclick="openAmToolkitModal()">+ Add Resource</button>
+      </div>
+      <table class="editorial-table">
+        <thead><tr><th>Resource</th><th>What It Trains</th><th>Why It Fits</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${am.toolkit.map(t => `
+            <tr>
+              <td><strong style="font-weight:500;">${esc(t.name)}</strong>${t.notes ? `<div style="font-size:11.5px;color:var(--muted);font-style:italic;margin-top:2px;">${esc(t.notes)}</div>` : ""}</td>
+              <td style="font-size:12.5px;">${esc(t.trains)}</td>
+              <td style="font-size:12.5px;color:var(--muted);">${esc(t.why)}</td>
+              <td>
+                <select class="select" style="font-size:12px;min-width:120px;padding:4px;" onchange="updateAmToolkitStatus('${t.id}',this.value)">
+                  ${["Not Started","In Progress","Completed"].map(st=>`<option value="${st}" ${t.status===st?'selected':''}>${st}</option>`).join("")}
+                </select>
+              </td>
+              <td class="num-col" style="white-space:nowrap;">
+                <button class="icon-btn" style="width:26px;height:26px;font-size:11px;" onclick="openAmToolkitModal('${t.id}')">✎</button>
+                <button class="icon-btn" style="width:26px;height:26px;font-size:11px;color:#8B2F2F;" onclick="deleteAmToolkit('${t.id}')">✕</button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Guided Drill Log & Quick Checklists -->
+    <div class="grid-2" style="margin-bottom:32px;align-items:start;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <span class="eyebrow eyebrow-plum">Practice Scratchpad</span>
+            <h3 style="font-size:26px;font-style:italic;margin-top:4px;">My Drill &amp; Thinking Log</h3>
+          </div>
+          <button class="btn btn-solid btn-sm" onclick="openAmDrillModal()">+ Log Drill</button>
+        </div>
+        ${(am.drillLogs||[]).length === 0 ? `<p style="font-size:13.5px;color:var(--muted);font-style:italic;">Log your Fact vs. Assumption drills, 5 Questions analyses, fallacy spots, bias audits, steelmanning arguments, and 5-year-old explanations here.</p>` : am.drillLogs.map(dr => `
+          <div style="padding:14px 0;border-bottom:1px solid rgba(182,147,94,0.16);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="tag tag-plum">${esc(dr.type)}</span>
+              <span style="font-size:11px;color:var(--muted);">${fmtDate(dr.date)}</span>
+            </div>
+            <div style="font-family:var(--font-serif);font-size:20px;margin:6px 0 4px;">${esc(dr.prompt)}</div>
+            <p style="font-size:13px;white-space:pre-line;color:var(--body);margin:0;">${esc(dr.response)}</p>
+            <div style="margin-top:6px;">
+              <button class="btn-link" style="font-size:9px;" onclick="openAmDrillModal('${dr.id}')">Edit</button>
+              <button class="btn-link" style="font-size:9px;color:#8B2F2F;margin-left:10px;" onclick="deleteAmDrill('${dr.id}')">Delete</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="card card-rose">
+        <span class="eyebrow eyebrow-plum">Quick Analytical Checklists</span>
+        <h3 style="font-size:26px;font-style:italic;margin:4px 0 16px;">Keep On Hand Daily</h3>
+        <div class="am-ref-grid" style="grid-template-columns:1fr;gap:14px;">
+          <div class="callout-rule callout-rule-forest">
+            <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">Fact vs. Assumption</strong>
+            <p style="font-size:12.5px;margin:4px 0 0;">1. What is a fact here? · 2. What is an assumption? · 3. What information is missing?</p>
+          </div>
+          <div class="callout-rule">
+            <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">The “5 Questions” Habit</strong>
+            <p style="font-size:12.5px;margin:4px 0 0;">Who said this? · What is the evidence? · What are they trying to sell me? · What is the counter-argument? · What would change my mind?</p>
+          </div>
+          <div class="callout-rule callout-rule-plum">
+            <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">Fallacies to Spot</strong>
+            <p style="font-size:12.5px;margin:4px 0 0;"><em>Ad hominem · Straw man · False dilemma · Slippery slope</em> — name the flaw, not just disagree.</p>
+          </div>
+          <div class="callout-rule callout-rule-rose">
+            <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">Bias Audit Checklist</strong>
+            <p style="font-size:12.5px;margin:4px 0 0;">Confirmation bias · Anchoring · Availability heuristic</p>
+          </div>
+          <div class="callout-rule callout-rule-forest">
+            <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.16em;">Real-Life Analysis Cycle</strong>
+            <p style="font-size:12.5px;margin:4px 0 0;">Define the question → Gather data → Consider alternatives → Make a decision → Reflect on the outcome.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Note -->
+    <div class="card" style="background:linear-gradient(155deg,var(--cream),var(--ivory));border-color:var(--gold-hair);">
+      <span class="eyebrow eyebrow-gold">A Final Note</span>
+      <p class="serif-italic" style="font-size:21px;line-height:1.58;color:var(--chocolate);margin:10px 0 0;">“${esc(am.finalNote)}”</p>
+    </div>
+  `;
+}
+
+function toggleAmDay(dayNum, field) {
+  const d = state.analyticalMind.days.find(x => x.day === dayNum);
+  if (!d) return;
+  d[field] = !d[field];
+  // Sync overall progress with linked goal if present
+  const g = state.goals.find(x => x.id === "g_analytical_mind");
+  if (g) {
+    const doneDays = state.analyticalMind.days.filter(x => (x.morningDone && x.afternoonDone) || x.minDone).length;
+    g.progress = Math.round((doneDays / 30) * 100);
+    if (doneDays === 30) g.status = "Completed";
+  }
+  persist(); renderApp();
+}
+function updateAmDayField(dayNum, field, val) {
+  const d = state.analyticalMind.days.find(x => x.day === dayNum);
+  if (!d) return;
+  d[field] = val;
+  persist();
+  if (field.startsWith("hrs")) renderApp();
+}
+function toggleAmWeekResource(weekNum) {
+  const w = state.analyticalMind.weeks.find(x => x.num === weekNum);
+  if (!w) return;
+  w.resourceDone = !w.resourceDone;
+  persist(); renderApp();
+  toast(w.resourceDone ? `Week ${weekNum} resource marked complete!` : `Week ${weekNum} resource unchecked.`);
+}
+function updateAmToolkitStatus(id, status) {
+  const t = state.analyticalMind.toolkit.find(x => x.id === id);
+  if (!t) return;
+  t.status = status;
+  persist(); renderApp();
+}
+function openAmToolkitModal(id = null) {
+  const t = id ? state.analyticalMind.toolkit.find(x => x.id === id) : null;
+  openModal(`
+    <div class="eyebrow eyebrow-gold">Analytical Toolkit</div>
+    <h3 style="font-size:30px;font-style:italic;margin:8px 0 18px;">${t ? "Edit Resource" : "Add Free Resource"}</h3>
+    <form onsubmit="saveAmToolkit(event,'${id||""}')">
+      <div class="field"><label>Resource Name</label><input class="input" name="name" value="${esc(t?t.name:"")}" required /></div>
+      <div class="field"><label>What It Trains</label><input class="input" name="trains" value="${esc(t?t.trains:"")}" required /></div>
+      <div class="field"><label>Why It Fits My Goal</label><input class="input" name="why" value="${esc(t?t.why:"")}" /></div>
+      <div class="field"><label>Status</label><select class="select" name="status">${["Not Started","In Progress","Completed"].map(st=>`<option value="${st}" ${t&&t.status===st?'selected':''}>${st}</option>`).join("")}</select></div>
+      <div class="field"><label>Personal Notes / Score</label><textarea class="textarea" name="notes" placeholder="Scores, takeaways, links...">${esc(t?t.notes||"":"")}</textarea></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;"><button type="button" class="btn btn-sm" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-solid btn-sm">Save</button></div>
+    </form>
+  `);
+}
+function saveAmToolkit(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const obj = { name: fd.get("name").trim(), trains: fd.get("trains").trim(), why: fd.get("why").trim(), status: fd.get("status"), notes: fd.get("notes").trim() };
+  if (id) Object.assign(state.analyticalMind.toolkit.find(x=>x.id===id), obj);
+  else state.analyticalMind.toolkit.push({ id: uid("tk"), ...obj });
+  persist(); closeModal(); renderApp(); toast("Toolkit updated.");
+}
+function deleteAmToolkit(id) {
+  state.analyticalMind.toolkit = state.analyticalMind.toolkit.filter(x => x.id !== id);
+  persist(); renderApp();
+}
+function openAmDrillModal(id = null) {
+  const dr = id ? (state.analyticalMind.drillLogs||[]).find(x => x.id === id) : null;
+  const types = ["Fact vs. Assumption","5 Questions Habit","Logic Puzzle / Syllogism","Fallacy Spotting","Bias Audit Journal","Steelmanning","Real-Life Analysis","Explain to a 5-Year-Old"];
+  openModal(`
+    <div class="eyebrow eyebrow-plum">Analytical Mind Practice</div>
+    <h3 style="font-size:30px;font-style:italic;margin:8px 0 18px;">${dr ? "Edit Drill Entry" : "Log a Thinking Drill"}</h3>
+    <form onsubmit="saveAmDrill(event,'${id||""}')">
+      <div class="field-row">
+        <div class="field"><label>Date</label><input class="input" type="date" name="date" value="${dr?dr.date:todayISO()}" required /></div>
+        <div class="field"><label>Drill Type</label><select class="select" name="type">${types.map(tp=>`<option value="${tp}" ${dr&&dr.type===tp?'selected':''}>${tp}</option>`).join("")}</select></div>
+      </div>
+      <div class="field"><label>Claim / Decision / Topic</label><input class="input" name="prompt" value="${esc(dr?dr.prompt:"")}" required placeholder="e.g. Post claiming X, or 'Data analyst vs. business'" /></div>
+      <div class="field"><label>Breakdown / Analysis / Reflection</label><textarea class="textarea" style="min-height:150px;" name="response" required placeholder="Fact / Assumption / Missing info, or your 5 questions, fallacy named, steelman case, or simple explanation...">${esc(dr?dr.response:"")}</textarea></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;"><button type="button" class="btn btn-sm" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-solid btn-sm">Save Drill</button></div>
+    </form>
+  `);
+}
+function saveAmDrill(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  if (!Array.isArray(state.analyticalMind.drillLogs)) state.analyticalMind.drillLogs = [];
+  const obj = { date: fd.get("date"), type: fd.get("type"), prompt: fd.get("prompt").trim(), response: fd.get("response").trim() };
+  if (id) Object.assign(state.analyticalMind.drillLogs.find(x=>x.id===id), obj);
+  else state.analyticalMind.drillLogs.unshift({ id: uid("dr"), ...obj });
+  persist(); closeModal(); renderApp(); toast("Drill saved to your Analytical Mind log.");
+}
+function deleteAmDrill(id) {
+  state.analyticalMind.drillLogs = (state.analyticalMind.drillLogs||[]).filter(x => x.id !== id);
+  persist(); renderApp();
+}
+
 /* =====================================================================
    PART 7 — VIEW 4: MY GOALS & MILESTONES
    ===================================================================== */
@@ -4978,6 +5498,7 @@ function normalizeState() {
   if (state.profile.dayMode === "ordinary" || !state.profile.dayMode) state.profile.dayMode = "full";
   if (!Array.isArray(state.customMilestones)) state.customMilestones = [];
   if (!state.customImages) state.customImages = {};
+  ensureAnalyticalMindSeeded();
   if (state.wealth && typeof state.wealth.note === "string" && state.wealth.note.includes("sample placeholders")) {
     state.wealth.note = "";
   }
@@ -5008,6 +5529,7 @@ async function boot() {
     normalizeState();
   } else {
     state = createInitialState();
+    ensureAnalyticalMindSeeded();
     await DB.saveState(state);
   }
   const hash = (window.location.hash || "#home").slice(1);
