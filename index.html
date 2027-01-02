@@ -3849,26 +3849,6 @@ function renderBecomingTab() {
       }).join("")}
     </div>
 
-    <div class="grid-2" style="margin-bottom:38px;align-items:stretch;">
-      <div class="img-frame" style="min-height:300px;box-shadow:var(--shadow-photo);">${imgTag(getSlotImg('becomingBanner', PHOTOS.morningHero), "The Woman I Am Becoming")}${imgEditBtn('becomingBanner', 'Becoming Her Banner')}</div>
-      <div class="card card-plum" style="display:flex;flex-direction:column;justify-content:center;">
-        <span class="eyebrow eyebrow-plum">Personal Identity Affirmations</span>
-        <h3 style="font-size:32px;font-style:italic;margin:10px 0 18px;">The Woman I Am Becoming</h3>
-        <div style="margin-bottom:20px;">
-          ${state.affirmations.map((a, i) => `
-            <div class="callout-rule callout-rule-plum" style="margin-bottom:14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
-              <p class="serif-italic" style="font-size:20px;color:var(--chocolate);margin:0;">“${esc(a)}”</p>
-              <button class="icon-btn" style="width:26px;height:26px;font-size:11px;flex-shrink:0;" onclick="deleteAffirmation(${i})">✕</button>
-            </div>
-          `).join("")}
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-plum btn-sm" onclick="openAddAffirmationModal()">+ Add Affirmation</button>
-          <button class="btn btn-solid btn-sm" onclick="openBecomingModal()">+ Add Practice / Standard</button>
-        </div>
-      </div>
-    </div>
-
     ${state.focus2027 ? `
       <div class="grid-2" style="margin-bottom:32px;">
         <div class="card card-sage">
